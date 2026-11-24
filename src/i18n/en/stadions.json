@@ -22,7 +22,9 @@
   "menu": "🔙 Back to menu",
 
   "stadion_added_success": "🎉 Stadium added successfully.",
-  "not_found": "❌ No data found!",
+
+  "not_found_owner": "😔 You don't have an approved and active stadium yet.",
+  "not_found_manager": "😔 No stadium data assigned to you was found.\nPlease contact the stadium owner.",
 
   "stadions_not_found": "❌ Unfortunately, no stadium was found within a 3 km radius of your location. Please try another area or wait.",
 

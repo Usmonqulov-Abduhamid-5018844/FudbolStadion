@@ -947,7 +947,9 @@ export class BotService {
     } catch (error) {
       await this.utils.errorFunction(ctx, error, ErrorContext.STADION);
     } finally {
-      await ctx.answerCbQuery().catch(() => undefined);
+      if (ctx.callbackQuery) {
+        await ctx.answerCbQuery().catch(() => undefined);
+      }
     }
   }
   async all_data(ctx: MyContext, stadion_id: number) {
@@ -1116,10 +1118,22 @@ export class BotService {
         }),
       ]);
       if (!advertisement) {
-        await this.utils.errorFunction(
-          ctx,
-          new Error(`Advertisement topilmadi: id=${adId}`),
-          ErrorContext.USER,
+        await ctx.reply(
+          this.i18n.translate('advertisement.not_found', { lang }),
+          {
+            reply_markup: {
+              inline_keyboard: [
+                [
+                  {
+                    text: this.i18n.translate('advertisement.go_menu', {
+                      lang,
+                    }),
+                    callback_data: 'errorBack_1',
+                  },
+                ],
+              ],
+            },
+          },
         );
         return;
       }

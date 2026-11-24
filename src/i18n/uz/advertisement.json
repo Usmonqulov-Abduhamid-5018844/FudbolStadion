@@ -73,7 +73,9 @@
 
   "activated_success": "✅ Reklama muvaffaqiyatli faollashtirildi.\n\n📢 Reklama {days} kun davomida foydalanuvchilarga ko'rsatiladi.",
 
-  "not_found": "❌ Reklama topilmadi.",
+  "not_found": "😔 Bu e'lon topilmadi yoki muddati tugagan.\nBoshqa stadionlarni ko'rish uchun menyudan foydalaning.",
+  "go_menu": "🏠 Menyuga o'tish",
+
   "deleted_success": "🗑 Reklama muvaffaqiyatli o'chirildi.",
 
   "booking_only_users": "⚠️ Reklama orqali bron qilish faqat foydalanuvchilar uchun mavjud.",

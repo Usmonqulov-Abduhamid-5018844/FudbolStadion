@@ -10,5 +10,6 @@
   "send_phone": "📱 Telefon raqamni yuborish",
   "finish": "🎉 Tabriklaymiz! Siz muvaffaqiyatli ro'yxatdan o'tdingiz!",
   "email_exists_error": "⚠️ Bu email allaqachon ro‘yxatdan o‘tgan",
-  "phone_own_only": "❌ Iltimos, faqat o'zingizning telefon raqamingizni yuboring. Buning uchun pastdagi tugmadan foydalaning."
+  "phone_own_only": "❌ Iltimos, faqat o'zingizning telefon raqamingizni yuboring. Buning uchun pastdagi tugmadan foydalaning.",
+"no_phone": "📵 Siz telefon raqamingizni kiritmagansiz.\nQo'shish uchun pastdagi tugmani bosing."
 }

@@ -2,8 +2,9 @@
   "phone_updated": "✅ Phone number updated successfully",
   "your_phone": "📞 Your phone number",
   "edit": "✏️ Edit",
+  "add": "➕ Add",
 
-  "user_checked_in": "✅ User has checked in at the stadium",
+  "user_checked_in": "✅ <b>The customer has arrived at the stadium</b>\n\n🏟 Stadium: <b>{{stadium}}</b>\n👤 Customer: <b>{{user}}</b>\n📅 Date: <b>{{date}}</b>\n⏰ Time: <b>{{time}}</b>\n\nBooking successfully confirmed.",
 
   "stadium_name_updated": "✅ Stadium name has been successfully updated",
 

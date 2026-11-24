@@ -23,7 +23,8 @@
 
   "stadion_added_success": "🎉 Stadionni muvofiyaqatli qo'shdingiz.",
 
-  "not_found": "❌ Ma'lumot topilmadi!",
+  "not_found_owner": "😔 Sizda hali tasdiqlangan va faol stadion yo'q.",
+  "not_found_manager": "😔 Sizga biriktirilgan stadion ma'lumotlari topilmadi.\nStadion egasi bilan bog'laning.",
 
   "stadions_not_found": "❌ Afsuski, sizning joylashuvingiz atrofida 3 km radiusda stadion topilmadi. Iltimos, boshqa hududni tanlang yoki biroz kuting.",
 

@@ -22,8 +22,9 @@
   "invite_invalid": "❌ The link is invalid, expired or already used. Ask the stadium owner for a new one.",
   "invite_is_owner": "ℹ️ You are a stadium owner and can't add yourself as a manager.",
   "invite_other_owner": "⚠️ You are already a manager for another owner. A person can be a manager for one owner only.",
-  "card": "<b>👔 {name}</b>\n━━━━━━━━━━\n\n📞 <b>Phone:</b> {phone}\n\n📅 <b>Added:</b> {date}\n\n✅ <b>Bookings confirmed:</b> {handled}\n\n{status}\n\n🏟 <b>Assigned stadiums:</b>\n\n{stadions}",
   "status_active": "🟢 <b>Status:</b> active",
   "status_paused": "⏸ <b>Status:</b> paused",
-  "no_stadions": "⚠️ No stadiums assigned"
+  "no_stadions": "⚠️ No stadiums assigned",
+  "card": "<b>👔 {name}</b>\n━━━━━━━━━━\n\n📞 <b>Phone:</b> {phone}\n\n📅 <b>Added:</b> {date}\n\n✅ <b>Bookings confirmed:</b> {handled}\n\n{status}\n\n🏟 <b>Assigned stadiums:</b>\n\n{stadions}",
+  "paused_notice": "⏸ Your manager access has been temporarily paused.\nPlease contact the stadium owner for details."
 }

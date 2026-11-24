@@ -27,6 +27,7 @@ import { Markup } from 'telegraf';
 import {
   Actor,
   bookingScope,
+  canAccessStadion,
   isOwnerActor,
   stadionScope,
 } from 'src/common/actor/actor';
@@ -413,44 +414,52 @@ export class OwnersService {
     try {
       const lang = await this.utils.langs(ctx);
       const t = this.tr(lang);
-
-      const owner = await this.prisma.owners.findFirst({
-        where: { id: owner_id, chatID: String(ctx.from?.id) },
-        select: { id: true, phone: true },
-      });
-      if (!owner) {
-        await ctx
-          .answerCbQuery(t('admin.access_denied'), { show_alert: true })
-          .catch(() => undefined);
+      const actor = ctx.actor;
+      if (!actor || actor.ownerId !== owner_id) {
+        await this.deny(ctx, lang);
         return;
       }
 
-      await this.utils.safeEditOrReply(
-        ctx,
-        `${t('success.your_phone')} ${escapeHtml(owner.phone)}`,
-        {
-          inline_keyboard: [
-            [
-              {
-                text: t('success.edit'),
-                callback_data: JSON.stringify({
-                  id: owner.id,
-                  type: 'phone_update',
-                }),
-              },
-            ],
-            [
-              {
-                text: t('schedule.back'),
-                callback_data: JSON.stringify({
-                  id: owner.id,
-                  type: 'phone_back',
-                }),
-              },
-            ],
+      const phone = actor.isManager
+        ? (
+            await this.prisma.manager.findFirst({
+              where: { ownerId: owner_id, telegramId: String(ctx.from?.id) },
+              select: { phone: true },
+            })
+          )?.phone
+        : (
+            await this.prisma.owners.findUnique({
+              where: { id: owner_id },
+              select: { phone: true },
+            })
+          )?.phone;
+
+      const text = phone
+        ? `${t('success.your_phone')} ${escapeHtml(phone)}`
+        : t('registor.no_phone');
+
+      await this.utils.safeEditOrReply(ctx, text, {
+        inline_keyboard: [
+          [
+            {
+              text: phone ? t('success.edit') : t('success.add'),
+              callback_data: JSON.stringify({
+                id: owner_id,
+                type: 'phone_update',
+              }),
+            },
           ],
-        },
-      );
+          [
+            {
+              text: t('schedule.back'),
+              callback_data: JSON.stringify({
+                id: owner_id,
+                type: 'phone_back',
+              }),
+            },
+          ],
+        ],
+      });
     } catch (error) {
       await this.utils.errorFunction(ctx, error, ErrorContext.OWNER);
     }
@@ -562,22 +571,36 @@ export class OwnersService {
   async updatePhone(ctx: MyContext, lang: string, text: string) {
     try {
       const t = this.tr(lang);
+      const actor = ctx.actor;
+      if (!actor) {
+        await ctx.reply(t('admin.access_denied')).catch(() => undefined);
+        return;
+      }
+
       const phone = this.normalizeUzPhone(text.trim());
       if (!phone) {
         await ctx.reply(t('error.phone_invalid'));
         return;
       }
 
-      // chatID bo'yicha: sessiyadagi ID ga ishonilmaydi
-      const owner = await this.prisma.owners.update({
-        where: { chatID: String(ctx.from?.id) },
-        data: { phone },
-        select: { id: true },
-      });
+      if (actor.isManager) {
+        const res = await this.prisma.manager.updateMany({
+          where: { ownerId: actor.ownerId, telegramId: String(ctx.from?.id) },
+          data: { phone },
+        });
+        if (res.count === 0) {
+          throw new Error(`Menejer topilmadi: chatID=${ctx.from?.id}`);
+        }
+      } else {
+        await this.prisma.owners.update({
+          where: { id: actor.ownerId, chatID: String(ctx.from?.id) },
+          data: { phone },
+        });
+      }
 
       if (ctx.session.owner_registor) ctx.session.owner_registor.phone = null;
       await ctx.reply(t('success.phone_updated'));
-      await this.ownerContakt(ctx, owner.id);
+      await this.ownerContakt(ctx, actor.ownerId);
     } catch (error) {
       await this.utils.errorFunction(ctx, error, ErrorContext.OWNER);
     }
@@ -999,13 +1022,22 @@ export class OwnersService {
       const t = this.tr(lang);
 
       switch (data) {
-        case '1':
+        case '1': {
+          const actor = ctx.actor;
+          if (!actor) {
+            await ctx.reply(
+              this.i18n.translate('manager.paused_notice', { lang }),
+            );
+            await this.utils.deleteClickedMessage(ctx);
+            return;
+          }
           await ctx.reply(
             t('menyu_buttons.menu'),
-            this.mainMenuKeyboard(lang, !!ctx.actor?.isManager),
+            this.mainMenuKeyboard(lang, actor.isManager),
           );
           await this.utils.deleteClickedMessage(ctx);
           return;
+        }
 
         case '2':
           await this.handleStadionMenu(ctx, lang);
@@ -1065,6 +1097,7 @@ export class OwnersService {
           await this.utils.clearSessionMessages(ctx);
           ctx.session.ownerDataFilter = null;
           this.clearRegistorId(ctx);
+           await this.owner_Bron(ctx, lang);
           return;
 
         case '8':
@@ -1073,7 +1106,6 @@ export class OwnersService {
           return;
 
         case '9': {
-          // eski kod `Number(data)` = 9 ni egasi ID si sifatida ishlatardi
           const owner = await this.requireOwner(ctx);
           await this.premium(ctx, owner.id, lang);
           return;
@@ -1950,7 +1982,11 @@ export class OwnersService {
   async premium(ctx: MyContext, _ownerId: number, lang: string) {
     try {
       const t = this.tr(lang);
-      // egasi har doim chatID bo'yicha aniqlanadi: parametrdagi ID ga ishonilmaydi
+      if (ctx.actor?.isManager) {
+        await this.deny(ctx, lang);
+
+        return;
+      }
       const owner = await this.requireOwner(ctx);
       const now = new Date();
 
@@ -2061,8 +2097,8 @@ export class OwnersService {
   async renderNotification(ctx: MyContext, _ownerId: number, lang: string) {
     try {
       const t = this.tr(lang);
-       if (!this.isSameOwner(ctx, _ownerId)) return this.deny(ctx, lang);
-       
+      if (!this.isSameOwner(ctx, _ownerId)) return this.deny(ctx, lang);
+
       const [unread, read] = await Promise.all([
         this.prisma.notification.count({
           where: { ownerId: _ownerId, isRead: false },
@@ -2102,22 +2138,19 @@ export class OwnersService {
   async notificationSettings(ctx: MyContext, _ownerId: number, lang: string) {
     try {
       const t = this.tr(lang);
+      const actor = ctx.actor;
+      if (!actor) return this.deny(ctx, lang);
+
       const owner = await this.prisma.owners.findUnique({
-        where: { chatID: String(ctx.from?.id) },
+        where: { id: actor.ownerId },
         select: { id: true, notificationSettings: true },
       });
-      if (!owner) throw new Error(`Owner topilmadi: chatID=${ctx.from?.id}`);
+      if (!owner) throw new Error(`Owner topilmadi: id=${actor.ownerId}`);
 
       if (!(await this.hasActivePremium(owner.id))) {
-        await ctx
-          .answerCbQuery(t('premium.premium_notification.only'), {
-            show_alert: true,
-          })
-          .catch(() => undefined);
-        return;
+        return this.alertBox(ctx, t('premium.premium_notification.only'));
       }
 
-      // saqlangan sozlama `null` yoki to'liq bo'lmasa ham yiqilmaydi
       const settings: NotificationSettings_type = {
         ...DefaultNotificationSettings,
         ...(owner.notificationSettings as Partial<NotificationSettings_type>),
@@ -2160,7 +2193,7 @@ export class OwnersService {
     try {
       const t = this.tr(lang);
       const owner = await this.prisma.owners.findFirst({
-        where: { id: ownerId, chatID: String(ctx.from?.id) },
+        where: { id: ownerId },
         select: { id: true },
       });
       if (!owner) {
@@ -2314,7 +2347,8 @@ export class OwnersService {
         return;
 
       const t = this.tr(lang);
-      const owner = await this.requireOwner(ctx);
+      if (!ctx.actor) return await this.deny(ctx, lang);
+      const owner = ctx.actor.ownerId;
       ctx.session.advertisements ??= [];
       ctx.session.advertisement ??= EMPTY_AD();
       const draft = ctx.session.advertisement;
@@ -2324,7 +2358,7 @@ export class OwnersService {
         this.trackUserMessage(ctx);
       };
       const backRow: InlineKeyboardButton[] = [
-        this.btnJson(lang, 'schedule.back', 'advertising', owner.id),
+        this.btnJson(lang, 'schedule.back', 'advertising', owner),
       ];
 
       if (!ctx.message || !('text' in ctx.message)) {
@@ -2387,7 +2421,7 @@ export class OwnersService {
                   text: t('advertisement.cancel'),
                   callback_data: JSON.stringify({
                     type: 'advertising',
-                    id: owner.id,
+                    id: owner,
                   }),
                 },
               ],
@@ -2404,22 +2438,23 @@ export class OwnersService {
   async selectAdvertisementStadium(ctx: MyContext, lang: string) {
     try {
       const t = this.tr(lang);
-      const owner = await this.prisma.owners.findUnique({
-        where: { chatID: String(ctx.from?.id) },
-        include: {
-          stadions: {
-            where: { admin_status: 'APPROVED', working_status: true },
-            select: { id: true, name: true },
-          },
-        },
-      });
-      if (!owner) throw new Error(`Owner topilmadi: chatID=${ctx.from?.id}`);
+      const actor = ctx.actor;
+      if (!actor) throw new Error(`Actor topilmadi: chatID=${ctx.from?.id}`);
 
-      if (!owner.stadions.length) {
+      const stadions = await this.prisma.stadion.findMany({
+        where: {
+          ...stadionScope(actor),
+          admin_status: 'APPROVED',
+          working_status: true,
+        },
+        select: { id: true, name: true },
+      });
+
+      if (!stadions.length) {
         await this.replyTracked(
           ctx,
           'advertisements',
-          t('stadions.not_fount'),
+          t(actor.isManager ? "stadions.not_found_manager" :'stadions.not_found_owner'),
           {
             reply_markup: {
               inline_keyboard: [
@@ -2428,7 +2463,7 @@ export class OwnersService {
                     lang,
                     'advertisement.cancel',
                     'advertising',
-                    owner.id,
+                    actor.ownerId,
                   ),
                 ],
               ],
@@ -2445,7 +2480,7 @@ export class OwnersService {
         {
           reply_markup: {
             inline_keyboard: [
-              ...owner.stadions.map((item) => [
+              ...stadions.map((item) => [
                 {
                   text: `🏟 ${item.name}`,
                   callback_data: JSON.stringify({
@@ -2459,7 +2494,7 @@ export class OwnersService {
                   lang,
                   'advertisement.cancel',
                   'advertising',
-                  owner.id,
+                  actor.ownerId,
                 ),
               ],
             ],
@@ -2488,8 +2523,14 @@ export class OwnersService {
         return;
       }
 
+      const actor = ctx.actor;
+      if (!actor) {
+        await notFound();
+        return;
+      }
+
       const stadion = await this.prisma.stadion.findFirst({
-        where: { id: draft.stadionId, owner: { chatID: String(ctx.from?.id) } },
+        where: { id: draft.stadionId, ...stadionScope(actor) },
         include: {
           region: true,
           region_items: true,
@@ -2577,12 +2618,14 @@ export class OwnersService {
   async advertisement_created(ctx: MyContext, lang: string) {
     try {
       const t = this.tr(lang);
-      const owner = await this.requireOwner(ctx);
+      const actor = ctx.actor;
+      if (!actor) throw new Error(`Actor topilmadi: chatID=${ctx.from?.id}`);
+      const ownerId = actor.ownerId;
       ctx.session.advertisements ??= [];
       const fail = (key: string) =>
         this.replyTracked(ctx, 'advertisements', t(key));
 
-      if (!(await this.hasActivePremium(owner.id))) {
+      if (!(await this.hasActivePremium(ownerId))) {
         await fail('advertisement.premium_required');
         return;
       }
@@ -2593,7 +2636,7 @@ export class OwnersService {
         return;
       }
       const stadion = await this.prisma.stadion.findFirst({
-        where: { id: draft.stadionId, owner_id: owner.id },
+        where: { id: draft.stadionId, ...stadionScope(actor) },
         select: { id: true },
       });
       if (!stadion) {
@@ -2610,7 +2653,7 @@ export class OwnersService {
       try {
         await this.prisma.advertisement.create({
           data: {
-            ownerId: owner.id,
+            ownerId,
             stadionId: stadion.id,
             title: snapshot.title!,
             description: snapshot.description!,
@@ -2655,7 +2698,7 @@ export class OwnersService {
       if (!cfg) throw new Error(`Noto'g'ri reklama holati: ${status}`);
 
       const owner = await this.prisma.owners.findFirst({
-        where: { id: ownerId, chatID: String(ctx.from?.id) },
+        where: { id: ownerId},
         select: { id: true },
       });
       if (!owner)
@@ -2799,7 +2842,8 @@ export class OwnersService {
   ) {
     try {
       const t = this.tr(lang);
-      const owner = await this.requireOwner(ctx);
+      if (!ctx.actor) return await this.deny(ctx, lang);
+      const owner = ctx.actor?.ownerId;
       const toast = (key: string, args?: Record<string, unknown>) =>
         ctx
           .answerCbQuery(t(key, args), { show_alert: true })
@@ -2811,12 +2855,12 @@ export class OwnersService {
           return;
 
         case 'activate': {
-          if (!(await this.hasActivePremium(owner.id))) {
+          if (!(await this.hasActivePremium(owner))) {
             await toast('advertisement.premium_required');
             return;
           }
           const activeCount = await this.prisma.advertisement.count({
-            where: { ownerId: owner.id, status: AdvertisementStatus.ACTIVE },
+            where: { ownerId: owner, status: AdvertisementStatus.ACTIVE },
           });
           if (activeCount >= 2) {
             await toast('advertisement.active_limit_reached');
@@ -2826,7 +2870,7 @@ export class OwnersService {
           const res = await this.prisma.advertisement.updateMany({
             where: {
               id: advertisementId,
-              ownerId: owner.id,
+              ownerId: owner,
               status: AdvertisementStatus.PENDING,
             },
             data: {
@@ -2843,7 +2887,7 @@ export class OwnersService {
           await toast('advertisement.activated_success', {
             days: ADVERTISEMENT.ACTIVE_DAYS,
           });
-          await this.advertisement(ctx, 'list', owner.id, lang);
+          await this.advertisement(ctx, 'list', owner, lang);
           return;
         }
 
@@ -2851,7 +2895,7 @@ export class OwnersService {
           const res = await this.prisma.advertisement.deleteMany({
             where: {
               id: advertisementId,
-              ownerId: owner.id,
+              ownerId: owner,
               status: AdvertisementStatus.PENDING,
             },
           });
@@ -2860,7 +2904,7 @@ export class OwnersService {
             return;
           }
           await toast('advertisement.deleted_success');
-          await this.advertisement(ctx, 'list', owner.id, lang);
+          await this.advertisement(ctx, 'list', owner, lang);
           return;
         }
 
@@ -2875,14 +2919,11 @@ export class OwnersService {
     if (!ctx.actor) throw new Error(`Actor topilmadi: chatID=${ctx.from?.id}`);
     return ctx.actor;
   }
-
   private async requireOwner(ctx: MyContext): Promise<{ id: number }> {
-    const actor = this.actorOf(ctx);
-    if (actor.isManager) {
-      throw new Error(
-        `Menejer egasiga xos amalga urindi: chatID=${ctx.from?.id}`,
-      );
-    }
-    return { id: actor.ownerId };
+  const a = ctx.actor;
+  if (!a || a.isManager) {
+    throw new Error(`Egasi huquqi yo'q: chatID=${ctx.from?.id}`);
   }
+  return { id: a.ownerId };
+}
 }

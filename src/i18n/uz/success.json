@@ -2,8 +2,9 @@
   "phone_updated": "✅ Telefon raqam muvaffaqiyatli yangilandi",
   "your_phone": "📞 Sizning telefon raqamingiz",
   "edit": "✏️ O‘zgartirish",
+  "add": "➕ Kiritish",
 
-  "user_checked_in": "✅ Foydalanuvchi stadionga keldi",
+  "user_checked_in": "✅ <b>Foydalanuvchi stadionga keldi</b>\n\n🏟 Stadion: <b>{stadium}</b>\n👤 Mijoz: <b>{user}</b>\n📅 Sana: <b>{date}</b>\n⏰ Vaqt: <b>{time}</b>\n\nBron muvaffaqiyatli tasdiqlandi.",
 
   "stadium_name_updated": "✅ Stadioningiz nomi muvaffaqiyatli o'zgartirildi",
 

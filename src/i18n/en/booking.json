@@ -129,5 +129,7 @@
 
   "cancel_condition_changed": "⏳ The condition changed slightly due to the delay. Please tap “Cancel” again — the updated terms will be shown.",
 
-  "booking_user_only": "⚠️ You are currently using an administrator account.\n\nTo make a booking, please log in with a regular user account."
+  "booking_user_only": "⚠️ You are currently using an administrator account.\n\nTo make a booking, please log in with a regular user account.",
+
+  "date_expired": "⏳ This date is no longer available or has expired.\nPlease choose a date again."
 }

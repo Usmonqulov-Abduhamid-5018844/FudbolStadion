@@ -10,5 +10,6 @@
   "finish": "🎉 Congratulations! You have successfully registered!",
   "email_exists_error": "⚠️ This email is already registered",
 
-  "phone_own_only": "❌ Please send only your own phone number using the button below."
+  "phone_own_only": "❌ Please send only your own phone number using the button below.",
+  "no_phone": "📵 You haven't added a phone number.\nTap the button below to add it."
 }

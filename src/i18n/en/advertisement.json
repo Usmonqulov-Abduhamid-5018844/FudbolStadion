@@ -73,7 +73,9 @@
 
   "activated_success": "✅ Advertisement activated successfully.\n\n📢 It will be shown to users for {days} days.",
 
-  "not_found": "❌ Advertisement not found.",
+  "not_found": "😔 This ad was not found or has expired.\nYou can browse other stadiums from the menu.",
+
+  "go_menu": "🏠 Go to menu",
   "deleted_success": "🗑 Advertisement deleted successfully.",
 
   "booking_only_users": "⚠️ Booking through advertisements is available only for users.",

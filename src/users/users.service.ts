@@ -29,6 +29,7 @@ import { formatDate } from 'src/helpers/dateFormat';
 import { canPayByCard, getStadionIds } from 'src/helpers/stadions';
 import { ErrorContext, scheduleType } from 'src/helpers/interface/enum';
 import { PaylovService } from 'src/paylov/paylov.service';
+import { canAccessStadion, stadionScope } from 'src/common/actor/actor';
 
 const TASHKENT_TZ = 'Asia/Tashkent';
 const NEARBY_RADIUS_METERS = 3000;
@@ -82,7 +83,10 @@ export class UsersService {
     return this.i18n.translate(key, { lang, args });
   }
 
-  private backButton(lang: string, callback_data: string): InlineKeyboardButton[] {
+  private backButton(
+    lang: string,
+    callback_data: string,
+  ): InlineKeyboardButton[] {
     return [{ text: this.t(lang, 'schedule.back'), callback_data }];
   }
 
@@ -372,7 +376,11 @@ export class UsersService {
       );
       return;
     }
-    await this.botService.advertisementBooking(ctx, lang, advertisement.stadion);
+    await this.botService.advertisementBooking(
+      ctx,
+      lang,
+      advertisement.stadion,
+    );
   }
 
   async userMenyu(ctx: MyContext, lang: string) {
@@ -451,7 +459,8 @@ export class UsersService {
       }
 
       const digits = phone.replace(/^\+/, '');
-      const normalizedPhone = digits.length === 9 ? `+998${digits}` : `+${digits}`;
+      const normalizedPhone =
+        digits.length === 9 ? `+998${digits}` : `+${digits}`;
 
       const user = await this.prisma.users.update({
         where: { chatID: String(ctx.from?.id) },
@@ -617,7 +626,12 @@ export class UsersService {
               [Markup.button.callback(`🇺🇿 O'zbekcha`, `lang_uz`)],
               [Markup.button.callback(`🇷🇺 Русский`, `lang_ru`)],
               [Markup.button.callback(`🇬🇧 English`, `lang_en`)],
-              [Markup.button.callback(this.t(lang, 'schedule.back'), 'back_user_2')],
+              [
+                Markup.button.callback(
+                  this.t(lang, 'schedule.back'),
+                  'back_user_2',
+                ),
+              ],
             ]),
           );
           ctx.session.step = 'user_langs';
@@ -630,9 +644,12 @@ export class UsersService {
             await ctx.reply(this.t(lang, 'stadions.not_fount'));
             return;
           }
-          await ctx.reply(`${this.t(lang, 'success.your_phone')} ${user.phone}`, {
-            reply_markup: { inline_keyboard: this.phoneKeyboard(lang) },
-          });
+          await ctx.reply(
+            `${this.t(lang, 'success.your_phone')} ${user.phone}`,
+            {
+              reply_markup: { inline_keyboard: this.phoneKeyboard(lang) },
+            },
+          );
           return;
         }
         case 'editPhone': {
@@ -880,7 +897,13 @@ export class UsersService {
         where: {
           user_id: user.id,
           status: {
-            in: ['COMPLETED', 'NOSHOW', 'CANCELED', 'REFUNDED', 'REFUND_PENDING'],
+            in: [
+              'COMPLETED',
+              'NOSHOW',
+              'CANCELED',
+              'REFUNDED',
+              'REFUND_PENDING',
+            ],
           },
         },
         orderBy: { updatedAt: 'desc' },
@@ -909,7 +932,13 @@ export class UsersService {
         where: {
           user_id: user.id,
           status: {
-            in: ['COMPLETED', 'NOSHOW', 'CANCELED', 'REFUNDED', 'REFUND_PENDING'],
+            in: [
+              'COMPLETED',
+              'NOSHOW',
+              'CANCELED',
+              'REFUNDED',
+              'REFUND_PENDING',
+            ],
           },
         },
       }),
@@ -975,7 +1004,9 @@ export class UsersService {
     }
     keyboard.push(this.backButton(lang, 'back_user_3'));
 
-    await this.utils.safeEditOrReply(ctx, message, { inline_keyboard: keyboard });
+    await this.utils.safeEditOrReply(ctx, message, {
+      inline_keyboard: keyboard,
+    });
   }
 
   private async showFavorites(ctx: MyContext, lang: string, page: number) {
@@ -1002,7 +1033,11 @@ export class UsersService {
     ]);
 
     if (!favorites.length) {
-      await this.answerCb(ctx, this.t(lang, 'booking.stadion.noFavorites'), true);
+      await this.answerCb(
+        ctx,
+        this.t(lang, 'booking.stadion.noFavorites'),
+        true,
+      );
       return;
     }
 
@@ -1035,8 +1070,10 @@ export class UsersService {
   ): string {
     const dateStr = format(date, 'yyyy-MM-dd');
     const weekDayText = this.t(lang, `schedule.week_days.${weekDay}`);
-    if (dateStr === todayStr) return `${this.t(lang, 'schedule.today')}. ${weekDayText}`;
-    if (dateStr === tomorrowStr) return `${this.t(lang, 'schedule.tomorrow')}. ${weekDayText}`;
+    if (dateStr === todayStr)
+      return `${this.t(lang, 'schedule.today')}. ${weekDayText}`;
+    if (dateStr === tomorrowStr)
+      return `${this.t(lang, 'schedule.tomorrow')}. ${weekDayText}`;
     const monthText = this.t(lang, `schedule.months.${date.getMonth() + 1}`);
     return `${format(date, 'd')} - ${monthText}. ${weekDayText}`;
   }
@@ -1046,7 +1083,10 @@ export class UsersService {
 
     const now = toZonedTime(new Date(), TASHKENT_TZ);
     const todayStr = format(now, 'yyyy-MM-dd');
-    const tomorrowStr = format(new Date(now.getTime() + 86400000), 'yyyy-MM-dd');
+    const tomorrowStr = format(
+      new Date(now.getTime() + 86400000),
+      'yyyy-MM-dd',
+    );
 
     const buttons: InlineKeyboardButton[][] = [];
     for (let i = 0; i < 7; i++) {
@@ -1093,7 +1133,9 @@ export class UsersService {
 
     if (!stadions.length) {
       await ctx.reply(this.t(lang, 'stadions.stadions_not_found'), {
-        reply_markup: { inline_keyboard: [this.backButton(lang, 'back_user_6')] },
+        reply_markup: {
+          inline_keyboard: [this.backButton(lang, 'back_user_6')],
+        },
       });
       return;
     }
@@ -1434,7 +1476,10 @@ export class UsersService {
       const searchBack = 'back_user_6';
       const textBack = isSeorch
         ? searchBack
-        : JSON.stringify({ type: 'user_back_regionItems', id: stadion.region_id });
+        : JSON.stringify({
+            type: 'user_back_regionItems',
+            id: stadion.region_id,
+          });
       const photoBack = isSeorch
         ? searchBack
         : JSON.stringify({
@@ -1540,7 +1585,10 @@ export class UsersService {
           error.code === 'P2002';
         if (!isDuplicate) throw error;
       }
-      await this.answerCb(ctx, this.t(lang, 'booking.stadion.addedToFavorites'));
+      await this.answerCb(
+        ctx,
+        this.t(lang, 'booking.stadion.addedToFavorites'),
+      );
     } catch (error) {
       await this.utils.errorFunction(ctx, error, ErrorContext.STADION);
     }
@@ -1570,7 +1618,12 @@ export class UsersService {
       const nearby = stadiums
         .flatMap((s) => {
           if (!s.latitude || !s.longitude) return [];
-          const distance = getDistance(latitude, longitude, s.latitude, s.longitude);
+          const distance = getDistance(
+            latitude,
+            longitude,
+            s.latitude,
+            s.longitude,
+          );
           return distance <= NEARBY_RADIUS_METERS ? [{ ...s, distance }] : [];
         })
         .sort((a, b) => a.distance - b.distance)
@@ -1578,7 +1631,9 @@ export class UsersService {
 
       if (!nearby.length) {
         await ctx.reply(this.t(lang, 'stadions.stadions_not_found'), {
-          reply_markup: { inline_keyboard: [this.backButton(lang, 'back_user_6')] },
+          reply_markup: {
+            inline_keyboard: [this.backButton(lang, 'back_user_6')],
+          },
         });
         return;
       }
@@ -1601,99 +1656,151 @@ export class UsersService {
 
   async userbookingStadion(ctx: MyContext, lang: string, stadionId: number) {
     try {
+      const actor = ctx.actor;
+      const isOwnerFlow =
+        !!actor && ctx.session.admin_step === 'NewBooking_owners';
+
+      const alert = (key: string) =>
+        ctx
+          .answerCbQuery(this.t(lang, key), { show_alert: true })
+          .catch(() => undefined);
+
+      // 1. ega/menejer oqimi: faqat o'z doirasidagi stadion
+      if (isOwnerFlow) {
+        const allowed = await this.prisma.stadion.count({
+          where: { AND: [{ id: stadionId }, stadionScope(actor)] },
+        });
+        if (!allowed) {
+          await alert('admin.access_denied');
+          return;
+        }
+      }
+
       const stadion = await this.prisma.stadion.findUnique({
         where: { id: stadionId },
-        include: { parent: true, owner: { select: { id: true } } },
+        include: {
+          parent: { select: { admin_status: true, working_status: true } },
+          owner: { select: { id: true } },
+        },
       });
       if (!stadion) {
-        await this.utils.errorFunction(
-          ctx,
-          new Error(`Stadion topilmadi: id=${stadionId}`),
-          ErrorContext.STADION,
-        );
+        await alert('booking.stadion.unavailable');
         return;
       }
 
+      // 2. mijoz oqimi: stadion (va ota stadion) faol va tasdiqlangan bo'lishi kerak
+      if (!isOwnerFlow) {
+        const root = stadion.parent ?? stadion;
+        const available =
+          stadion.admin_status === 'APPROVED' &&
+          stadion.working_status &&
+          root.admin_status === 'APPROVED' &&
+          root.working_status;
+        if (!available) {
+          await alert('booking.stadion.unavailable');
+          return;
+        }
+      }
+
       const targetStadionId = stadion.parent_id ?? stadion.id;
+
+      // Toshkent vaqti: maydonlari Toshkent vaqtini ko'rsatadi (faqat format/getDay uchun)
+      const now = toZonedTime(new Date(), TASHKENT_TZ);
+      const todayStr = format(now, 'yyyy-MM-dd');
+      const tomorrowStr = format(
+        new Date(now.getTime() + 86400000),
+        'yyyy-MM-dd',
+      );
+      const nowTime = format(now, 'HH:mm');
+
+      // DB so'rovi uchun real vaqt (zaxira bilan), aniq saralash keyin JS'da
+      const realNow = Date.now();
+      const rangeStart = new Date(realNow - 2 * 86400000);
+      const rangeEnd = new Date(realNow + 9 * 86400000);
+
       const [schedule, offDays, specialDays] = await Promise.all([
         this.prisma.stadion_chedule.findMany({
           where: { stadion_id: targetStadionId },
         }),
         this.prisma.stadion_off_days.findMany({
-          where: { stadion_id: targetStadionId },
+          where: {
+            stadion_id: targetStadionId,
+            date: { gte: rangeStart, lte: rangeEnd },
+          },
         }),
         this.prisma.stadion_special_schedule.findMany({
-          where: { stadion_id: targetStadionId },
+          where: {
+            stadion_id: targetStadionId,
+            date: { gte: rangeStart, lte: rangeEnd },
+          },
         }),
       ]);
 
-      if (!schedule.length) {
-        await ctx.reply(this.t(lang, 'booking.stadion.noWorkingHours'));
-        return;
-      }
+      const toKey = (d: Date | string) =>
+        format(toZonedTime(new Date(d), TASHKENT_TZ), 'yyyy-MM-dd');
+      const offSet = new Set(offDays.map((d) => toKey(d.date)));
+      const specialMap = new Map(specialDays.map((d) => [toKey(d.date), d]));
 
-      const now = toZonedTime(new Date(), TASHKENT_TZ);
-      const todayStr = format(now, 'yyyy-MM-dd');
-      const tomorrowStr = format(new Date(now.getTime() + 86400000), 'yyyy-MM-dd');
-      const currentDay = now.getDay() === 0 ? 7 : now.getDay();
+      // bugun ish vaqti tugagan bo'lsa true (tundan oshadigan smena tugamagan hisoblanadi)
+      const isPastToday = (start: string, end: string) =>
+        end > start && end <= nowTime;
 
-      const offSet = new Set(
-        offDays.map((d) =>
-          format(toZonedTime(new Date(d.date), TASHKENT_TZ), 'yyyy-MM-dd'),
-        ),
-      );
-      const specialMap = new Map(
-        specialDays.map((d) => [
-          format(toZonedTime(new Date(d.date), TASHKENT_TZ), 'yyyy-MM-dd'),
-          d,
-        ]),
-      );
+      // 3. 7 kunni birma-bir aylanamiz: maxsus kun haftalik jadvalda bo'lmasa ham chiqadi
+      const buttons: InlineKeyboardButton[][] = [];
+      for (let i = 0; i < 7; i++) {
+        const date = new Date(now);
+        date.setDate(now.getDate() + i);
+        const dateStr = format(date, 'yyyy-MM-dd');
+        const dow = date.getDay() === 0 ? 7 : date.getDay();
+        const label = this.dateLabel(date, dow, todayStr, tomorrowStr, lang);
 
-      // Eng yaqin sanalar birinchi bo'lib chiqishi uchun sanasi bo'yicha tartiblaymiz
-      const entries = schedule
-        .map((s) => {
-          let diff = s.day_of_week - currentDay;
-          if (diff < 0) diff += 7;
-          const date = new Date(now);
-          date.setDate(now.getDate() + diff);
-          return { s, date, dateStr: format(date, 'yyyy-MM-dd') };
-        })
-        .sort((a, b) => a.date.getTime() - b.date.getTime());
-
-      const buttons: InlineKeyboardButton[][] = entries.map(
-        ({ s, date, dateStr }) => {
-          const label = this.dateLabel(date, s.day_of_week, todayStr, tomorrowStr, lang);
-          const special = specialMap.get(dateStr);
-
-          if (special) {
-            return [
-              {
-                text: `⭐ ${label} || ${special.start_time} - ${special.end_time}`,
-                callback_data: `booking_specials_${special.id}_${stadion.id}`,
-              },
-            ];
-          }
-          if (offSet.has(dateStr)) {
-            return [
+        if (offSet.has(dateStr)) {
+          // dam olish kuni: ish kunlari jadvalidagi vaqt bilan qulf
+          for (const s of schedule.filter((x) => x.day_of_week === dow)) {
+            buttons.push([
               {
                 text: `🔒 ${label} || ${s.start_time} - ${s.end_time}`,
                 callback_data: 'user_offday',
               },
-            ];
+            ]);
           }
-          return [
+          continue;
+        }
+
+        const special = specialMap.get(dateStr);
+        if (special) {
+          if (i === 0 && isPastToday(special.start_time, special.end_time)) {
+            continue;
+          }
+          buttons.push([
+            {
+              text: `⭐ ${label} || ${special.start_time} - ${special.end_time}`,
+              callback_data: `booking_specials_${special.id}_${stadion.id}`,
+            },
+          ]);
+          continue;
+        }
+
+        for (const s of schedule.filter((x) => x.day_of_week === dow)) {
+          if (i === 0 && isPastToday(s.start_time, s.end_time)) continue;
+          buttons.push([
             {
               text: `📅 ${label} || ${s.start_time} - ${s.end_time}`,
               callback_data: `booking_schedule_${date.getFullYear()}_${format(date, 'd')}_${date.getMonth() + 1}_${s.id}_${stadion.id}`,
             },
-          ];
-        },
-      );
+          ]);
+        }
+      }
+
+      if (!buttons.length) {
+        await ctx.reply(this.t(lang, 'booking.stadion.noWorkingHours'));
+        return;
+      }
 
       buttons.push(
         this.backButton(
           lang,
-          ctx.session.admin_step === 'NewBooking_owners'
+          isOwnerFlow
             ? `Newbooking_firstName_${stadion.owner.id}_${lang}`
             : JSON.stringify({
                 type: 'Continue_back_stadion',
@@ -1718,9 +1825,14 @@ export class UsersService {
     scheduleStart: string,
     referenceStart: string,
   ): string {
-    if (!this.utils.isSameLocalDay(startOfDay, new Date())) return scheduleStart;
+    if (!this.utils.isSameLocalDay(startOfDay, new Date()))
+      return scheduleStart;
     const currentTime = this.utils.currentLocalTimeRoundedUp();
-    return this.utils.isCurrentTimeAfter(currentTime, scheduleStart, referenceStart)
+    return this.utils.isCurrentTimeAfter(
+      currentTime,
+      scheduleStart,
+      referenceStart,
+    )
       ? currentTime
       : scheduleStart;
   }
@@ -1732,9 +1844,20 @@ export class UsersService {
     toTime: string,
     referenceStart: string,
   ): Promise<TimeSlot[]> {
-    const allSlots: TimeSlot[] = await this.utils.generateSlots(fromTime, toTime);
-    const windowStart = this.utils.combineDateAndTime(startOfDay, fromTime, referenceStart);
-    const windowEnd = this.utils.combineDateAndTime(startOfDay, toTime, referenceStart);
+    const allSlots: TimeSlot[] = await this.utils.generateSlots(
+      fromTime,
+      toTime,
+    );
+    const windowStart = this.utils.combineDateAndTime(
+      startOfDay,
+      fromTime,
+      referenceStart,
+    );
+    const windowEnd = this.utils.combineDateAndTime(
+      startOfDay,
+      toTime,
+      referenceStart,
+    );
 
     const bookings = await this.prisma.booking.findMany({
       where: {
@@ -1746,8 +1869,16 @@ export class UsersService {
     });
 
     return allSlots.filter((slot) => {
-      const slotStart = this.utils.combineDateAndTime(startOfDay, slot.start, referenceStart);
-      const slotEnd = this.utils.combineDateAndTime(startOfDay, slot.end, referenceStart);
+      const slotStart = this.utils.combineDateAndTime(
+        startOfDay,
+        slot.start,
+        referenceStart,
+      );
+      const slotEnd = this.utils.combineDateAndTime(
+        startOfDay,
+        slot.end,
+        referenceStart,
+      );
       return this.utils.isRangeFree(slotStart, slotEnd, bookings);
     });
   }
@@ -1776,10 +1907,13 @@ export class UsersService {
     stadionId: number,
   ) {
     try {
-      if (ctx.session.stadion.schedule_id) ctx.session.stadion.schedule_id = null;
+      if (ctx.session.stadion.schedule_id)
+        ctx.session.stadion.schedule_id = null;
 
       const [special, stadion] = await Promise.all([
-        this.prisma.stadion_special_schedule.findUnique({ where: { id: specialId } }),
+        this.prisma.stadion_special_schedule.findUnique({
+          where: { id: specialId },
+        }),
         this.prisma.stadion.findUnique({
           where: { id: stadionId },
           include: { parent: true, children: true },
@@ -1788,7 +1922,9 @@ export class UsersService {
       if (!special || !stadion) {
         await this.utils.errorFunction(
           ctx,
-          new Error(`Special yoki stadion topilmadi: special=${specialId} stadion=${stadionId}`),
+          new Error(
+            `Special yoki stadion topilmadi: special=${specialId} stadion=${stadionId}`,
+          ),
           ErrorContext.STADION,
         );
         return;
@@ -1800,7 +1936,11 @@ export class UsersService {
         special.date.getUTCMonth() + 1,
         special.date.getUTCDate(),
       );
-      const fromTime = this.resolveSlotStart(startOfDay, special.start_time, referenceStart);
+      const fromTime = this.resolveSlotStart(
+        startOfDay,
+        special.start_time,
+        referenceStart,
+      );
       const freeSlots = await this.getFreeSlots(
         getStadionIds(stadion),
         startOfDay,
@@ -1841,7 +1981,9 @@ export class UsersService {
   ) {
     try {
       const [special, stadion] = await Promise.all([
-        this.prisma.stadion_special_schedule.findUnique({ where: { id: specialId } }),
+        this.prisma.stadion_special_schedule.findUnique({
+          where: { id: specialId },
+        }),
         this.prisma.stadion.findUnique({
           where: { id: stadionId },
           include: { parent: true, children: true },
@@ -1850,7 +1992,9 @@ export class UsersService {
       if (!special || !stadion) {
         await this.utils.errorFunction(
           ctx,
-          new Error(`Special yoki stadion topilmadi: special=${specialId} stadion=${stadionId}`),
+          new Error(
+            `Special yoki stadion topilmadi: special=${specialId} stadion=${stadionId}`,
+          ),
           ErrorContext.STADION,
         );
         return;
@@ -1905,31 +2049,83 @@ export class UsersService {
     lang: string,
   ) {
     try {
-      if (ctx.session.stadion.schedule_id) ctx.session.stadion.schedule_id = null;
+      if (ctx.session.stadion?.schedule_id)
+        ctx.session.stadion.schedule_id = null;
 
-      const [scheduleDate, stadion] = await Promise.all([
-        this.prisma.stadion_chedule.findUnique({ where: { id: scheduleId } }),
-        this.prisma.stadion.findUnique({
-          where: { id: stadionId },
-          include: { parent: true, children: true },
+      const loaded = await this.loadBookableStadion(
+        ctx,
+        lang,
+        scheduleId,
+        stadionId,
+      );
+      if (!loaded) return;
+      const { scheduleDate, stadion } = loaded;
+
+      const alert = (key: string) =>
+        ctx
+          .answerCbQuery(this.t(lang, key), { show_alert: true })
+          .catch(() => undefined);
+
+      const y = Number(years);
+      const m = Number(monthNumber);
+      const d = Number(day);
+      const date = new Date(y, m - 1, d);
+      const validDate =
+        date.getFullYear() === y &&
+        date.getMonth() === m - 1 &&
+        date.getDate() === d;
+      const dow = date.getDay() === 0 ? 7 : date.getDay();
+      if (!validDate || dow !== scheduleDate.day_of_week) {
+        await alert('booking.stadion.unavailable');
+        return;
+      }
+
+      const now = toZonedTime(new Date(), TASHKENT_TZ);
+      const last = new Date(now);
+      last.setDate(now.getDate() + 6);
+      const dateKey = format(date, 'yyyy-MM-dd');
+      if (
+        dateKey < format(now, 'yyyy-MM-dd') ||
+        dateKey > format(last, 'yyyy-MM-dd')
+      ) {
+        await alert('booking.date_expired');
+        return;
+      }
+
+      // dam olish va maxsus kun: haftalik jadval bu sanada ishlamaydi
+      const targetStadionId = stadion.parent_id ?? stadion.id;
+      const realNow = Date.now();
+      const range = {
+        gte: new Date(realNow - 2 * 86400000),
+        lte: new Date(realNow + 9 * 86400000),
+      };
+      const toKey = (v: Date | string) =>
+        format(toZonedTime(new Date(v), TASHKENT_TZ), 'yyyy-MM-dd');
+      const [offDays, specialDays] = await Promise.all([
+        this.prisma.stadion_off_days.findMany({
+          where: { stadion_id: targetStadionId, date: range },
+          select: { date: true },
+        }),
+        this.prisma.stadion_special_schedule.findMany({
+          where: { stadion_id: targetStadionId, date: range },
+          select: { date: true },
         }),
       ]);
-      if (!scheduleDate || !stadion) {
-        await this.utils.errorFunction(
-          ctx,
-          new Error(`Jadval yoki stadion topilmadi: schedule=${scheduleId} stadion=${stadionId}`),
-          ErrorContext.STADION,
-        );
+      const blocked =
+        offDays.some((x) => toKey(x.date) === dateKey) ||
+        specialDays.some((x) => toKey(x.date) === dateKey);
+      if (blocked) {
+        await alert('booking.date_expired');
         return;
       }
 
       const referenceStart = scheduleDate.start_time;
-      const startOfDay = this.utils.buildCalendarDate(
-        Number(years),
-        Number(monthNumber),
-        Number(day),
+      const startOfDay = this.utils.buildCalendarDate(y, m, d);
+      const fromTime = this.resolveSlotStart(
+        startOfDay,
+        scheduleDate.start_time,
+        referenceStart,
       );
-      const fromTime = this.resolveSlotStart(startOfDay, scheduleDate.start_time, referenceStart);
       const freeSlots = await this.getFreeSlots(
         getStadionIds(stadion),
         startOfDay,
@@ -1971,30 +2167,26 @@ export class UsersService {
     monthNumber: number,
     stadionId: number,
     lang: string,
+    type: string = 'schedule',
   ) {
     try {
-      const [scheduleDate, stadion] = await Promise.all([
-        this.prisma.stadion_chedule.findUnique({ where: { id: scheduleId } }),
-        this.prisma.stadion.findUnique({
-          where: { id: stadionId },
-          include: { parent: true, children: true },
-        }),
-      ]);
-      if (!scheduleDate || !stadion) {
-        await this.utils.errorFunction(
-          ctx,
-          new Error(`Jadval yoki stadion topilmadi: schedule=${scheduleId} stadion=${stadionId}`),
-          ErrorContext.STADION,
-        );
-        return;
-      }
+      const loaded = await this.loadBookableStadion(
+        ctx,
+        lang,
+        scheduleId,
+        stadionId,
+      );
+      if (!loaded) return;
+      const { scheduleDate, stadion } = loaded;
 
+      const backCallback = `booking_back_${stadionId}`;
       const referenceStart = scheduleDate.start_time;
       const startOfDay = this.utils.buildCalendarDate(
         Number(years),
         Number(monthNumber),
         Number(day),
       );
+
       const freeSlots = await this.getFreeSlots(
         getStadionIds(stadion),
         startOfDay,
@@ -2003,18 +2195,27 @@ export class UsersService {
         referenceStart,
       );
 
-      const backCallback = `booking_scheduleBack_${scheduleId}_${day}_${monthNumber}_${years}_${stadionId}`;
-      if (!freeSlots.length) {
+      // Faqat tanlangan boshlanish vaqtidan ketma-ket davom etadigan slotlar
+      const first = freeSlots.findIndex((s) => s.start === start_time);
+      const consecutive: typeof freeSlots = [];
+      if (first !== -1) {
+        consecutive.push(freeSlots[first]);
+        for (let i = first + 1; i < freeSlots.length; i++) {
+          if (freeSlots[i].start !== freeSlots[i - 1].end) break; // oradagi band slot
+          consecutive.push(freeSlots[i]);
+        }
+      }
+
+      if (!consecutive.length) {
         await this.notifyNoFreeSlots(ctx, lang, backCallback);
         return;
       }
 
-      ctx.session.scheduleId = scheduleDate.id;
       const keyboard = this.slotKeyboard(
-        freeSlots,
+        consecutive,
         'end',
         (slot) =>
-          `booking_timeEnd_${start_time}_${slot.end}_${day}_${monthNumber}_${stadionId}_${years}_${scheduleType.schedule}`,
+          `booking_timeEnd_${start_time}_${slot.end}_${day}_${monthNumber}_${stadionId}_${years}_${type}`,
       );
       keyboard.push(this.backButton(lang, backCallback));
 
@@ -2091,8 +2292,16 @@ export class UsersService {
         bookingDate.setUTCDate(bookingDate.getUTCDate() + 1);
       }
 
-      const startAt = this.utils.combineDateAndTime(date, start_time, referenceStart);
-      const endAt = this.utils.combineDateAndTime(date, end_time, referenceStart);
+      const startAt = this.utils.combineDateAndTime(
+        date,
+        start_time,
+        referenceStart,
+      );
+      const endAt = this.utils.combineDateAndTime(
+        date,
+        end_time,
+        referenceStart,
+      );
 
       // ── Admin (owner) qo'lda bron qilmoqda ──
       if (ctx.session.admin_step === 'NewBooking_owners') {
@@ -2301,12 +2510,15 @@ export class UsersService {
             return;
           }
           if (noshowCount >= 2) {
-            await startCashFlow('booking.booking_penalty_notice.message_template', {
-              ...baseArgs,
-              warning: this.t(lang, 'booking.booking_penalty_notice.warning'),
-              payment_method: cashText,
-              penalty_block: penaltyBlock,
-            });
+            await startCashFlow(
+              'booking.booking_penalty_notice.message_template',
+              {
+                ...baseArgs,
+                warning: this.t(lang, 'booking.booking_penalty_notice.warning'),
+                payment_method: cashText,
+                penalty_block: penaltyBlock,
+              },
+            );
             return;
           }
           if (!hasCard) {
@@ -2565,9 +2777,13 @@ export class UsersService {
       const currentPage = Math.max(1, Number(page) || 1);
       const limit = 4;
       // new Date('yyyy-MM-dd') UTC yarim tunga teng, shuning uchun hafta kuni ham UTC bo'yicha olinadi
-      const dayOfWeek = searchDate.getUTCDay() === 0 ? 7 : searchDate.getUTCDay();
+      const dayOfWeek =
+        searchDate.getUTCDay() === 0 ? 7 : searchDate.getUTCDay();
 
-      const coversTime = { start_time: { lte: start_time }, end_time: { gte: end_time } };
+      const coversTime = {
+        start_time: { lte: start_time },
+        end_time: { gte: end_time },
+      };
 
       const specialDay: Prisma.StadionWhereInput = {
         stadionOffDays: { none: { date: searchDate } },
@@ -2577,7 +2793,11 @@ export class UsersService {
         AND: [
           { stadionSpecialSchedules: { none: { date: searchDate } } },
           { stadionOffDays: { none: { date: searchDate } } },
-          { stadionChedules: { some: { day_of_week: dayOfWeek, ...coversTime } } },
+          {
+            stadionChedules: {
+              some: { day_of_week: dayOfWeek, ...coversTime },
+            },
+          },
         ],
       };
 
@@ -2706,7 +2926,9 @@ export class UsersService {
         // Odatda session eskirgan (bot qayta ishga tushgan yoki eski tugma)
         await this.utils.errorFunction(
           ctx,
-          new Error("BookingPaymentProviders: pendingBooking topilmadi yoki to'liq emas"),
+          new Error(
+            "BookingPaymentProviders: pendingBooking topilmadi yoki to'liq emas",
+          ),
           ErrorContext.USER,
         );
         return;
@@ -2802,10 +3024,16 @@ export class UsersService {
         } catch (rollbackError) {
           this.logger.error(
             `Booking #${booking.id} rollback bo'lmadi (tranzaksiya ${transaction.id})`,
-            rollbackError instanceof Error ? rollbackError.stack : String(rollbackError),
+            rollbackError instanceof Error
+              ? rollbackError.stack
+              : String(rollbackError),
           );
         }
-        await this.utils.errorFunction(ctx, checkoutError, ErrorContext.PAYMENT);
+        await this.utils.errorFunction(
+          ctx,
+          checkoutError,
+          ErrorContext.PAYMENT,
+        );
         return;
       }
 
@@ -2816,7 +3044,12 @@ export class UsersService {
         }),
         {
           inline_keyboard: [
-            [{ text: this.t(lang, 'booking.payment.pay_button'), url: checkoutUrl }],
+            [
+              {
+                text: this.t(lang, 'booking.payment.pay_button'),
+                url: checkoutUrl,
+              },
+            ],
             [
               {
                 text: this.t(lang, 'booking.cancel'),
@@ -2831,5 +3064,57 @@ export class UsersService {
     } catch (error) {
       await this.utils.errorFunction(ctx, error, ErrorContext.PAYMENT);
     }
+  }
+  private async loadBookableStadion(
+    ctx: MyContext,
+    lang: string,
+    scheduleId: number,
+    stadionId: number,
+  ) {
+    const alert = (key: string) =>
+      ctx
+        .answerCbQuery(this.t(lang, key), { show_alert: true })
+        .catch(() => undefined);
+
+    const [scheduleDate, stadion] = await Promise.all([
+      this.prisma.stadion_chedule.findUnique({ where: { id: scheduleId } }),
+      this.prisma.stadion.findUnique({
+        where: { id: stadionId },
+        include: { parent: true, children: true },
+      }),
+    ]);
+    if (!scheduleDate || !stadion) {
+      await alert('booking.stadion.unavailable');
+      return null;
+    }
+
+    // jadval shu stadionniki ekani
+    if (scheduleDate.stadion_id !== (stadion.parent_id ?? stadion.id)) {
+      await alert('booking.stadion.unavailable');
+      return null;
+    }
+
+    const actor = ctx.actor;
+    if (actor && ctx.session.admin_step === 'NewBooking_owners') {
+      // ega/menejer oqimi
+      if (!canAccessStadion(actor, stadion)) {
+        await alert('admin.access_denied');
+        return null;
+      }
+    } else {
+      // mijoz oqimi
+      const root = stadion.parent ?? stadion;
+      const available =
+        stadion.admin_status === 'APPROVED' &&
+        stadion.working_status &&
+        root.admin_status === 'APPROVED' &&
+        root.working_status;
+      if (!available) {
+        await alert('booking.stadion.unavailable');
+        return null;
+      }
+    }
+
+    return { scheduleDate, stadion };
   }
 }
