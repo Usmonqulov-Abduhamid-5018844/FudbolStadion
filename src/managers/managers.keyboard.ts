@@ -103,7 +103,7 @@ export function managerCardKb(
     [
       Markup.button.callback(
         t('manager.delete'),
-        `ownMgr_del_${managerId}_${page}`,
+        `ownMgr_delask_${managerId}_${page}`,
       ),
     ],
     [Markup.button.callback(t('schedule.back'), `ownMgr_list_${page}`)],

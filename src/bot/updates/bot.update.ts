@@ -5329,9 +5329,6 @@ export class BotUpdate {
     if (!actor || !canAccessStadion(actor, booking.stadion)) {
       return this.replyWithBack(ctx, lang, 'error.not_admin_for_stadion');
     }
-    if (String(ctx.from?.id) !== booking.stadion.owner.chatID) {
-      return this.replyWithBack(ctx, lang, 'error.not_admin_for_stadion');
-    }
 
     const payable =
       (booking.payment_method === 'CARD' && booking.status === 'PAID') ||

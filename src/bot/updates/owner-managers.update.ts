@@ -13,6 +13,8 @@ import {
 import { UtilisService } from 'src/utils/utile.service';
 import { ErrorContext } from 'src/helpers/interface/enum';
 import { OwnersService } from 'src/owners/owners.service';
+import { PrismaService } from 'src/prisma/prisma.service';
+import { formatDate } from 'src/helpers/dateFormat';
 
 @Update()
 export class OwnerManagersUpdate {
@@ -21,6 +23,7 @@ export class OwnerManagersUpdate {
     private readonly i18n: I18nService,
     private readonly utils: UtilisService,
     private readonly ownerService: OwnersService,
+    private readonly prisma: PrismaService,
   ) {}
 
   // ───────────── Yordamchilar ─────────────
@@ -59,11 +62,7 @@ export class OwnerManagersUpdate {
     text: string,
     kb: ReturnType<typeof Markup.inlineKeyboard>,
   ): Promise<void> {
-    try {
-      await ctx.editMessageText(text, { parse_mode: 'HTML', ...kb });
-    } catch {
-      await ctx.reply(text, { parse_mode: 'HTML', ...kb });
-    }
+    await this.utils.safeEditOrReply(ctx, text, kb.reply_markup);
   }
 
   private async deny(ctx: MyContext): Promise<void> {
@@ -115,10 +114,16 @@ export class OwnerManagersUpdate {
           .map((s) => `🔹 <b>${this.esc(s.stadion.name)}</b>`)
           .join('\n')
       : t('manager.no_stadions');
-      
+
+    // username bo'lsa t.me havola, bo'lmasa tg://user zaxira havola
+    const contact = m.username
+      ? `<a href="https://t.me/${this.esc(m.username)}">@${this.esc(m.username)}</a>`
+      : `<a href="tg://user?id=${m.chatID}">${this.esc(m.name)}</a>`;
+
     const text = t('manager.card', {
-      name: `<a href="tg://user?id=${m.telegramId}">${this.esc(m.name)}</a>`,
+      name: this.esc(m.name),
       phone: m.phone ? `<code>${this.esc(m.phone)}</code>` : '—',
+      contact,
       date: m.createdAt.toLocaleDateString('ru-RU', {
         timeZone: 'Asia/Tashkent',
       }),
@@ -170,6 +175,13 @@ export class OwnerManagersUpdate {
       kb,
     );
   }
+  async hasActivePremium(ownerId: number): Promise<boolean> {
+    const sub = await this.prisma.subscription.findFirst({
+      where: { ownerId, isActive: true, endDate: { gt: new Date() } },
+      select: { id: true },
+    });
+    return Boolean(sub);
+  }
 
   // ───────────── 1) Ro'yxat ─────────────
 
@@ -178,6 +190,12 @@ export class OwnerManagersUpdate {
     try {
       const ownerId = this.ownerId(ctx);
       if (!ownerId) return await this.deny(ctx);
+      const t = await this.tr(ctx);
+      if (!(await this.hasActivePremium(ownerId))) {
+        ctx.answerCbQuery(t('premium.premium_notification.only'), {
+          show_alert: true,
+        });
+      }
 
       await this.renderList(ctx, ownerId, Number(this.param(ctx, 2)) || 1);
     } catch (error) {
@@ -194,8 +212,12 @@ export class OwnerManagersUpdate {
     try {
       const ownerId = this.ownerId(ctx);
       if (!ownerId) return await this.deny(ctx);
-
       const t = await this.tr(ctx);
+      if (!(await this.hasActivePremium(ownerId))) {
+        ctx.answerCbQuery(t('premium.premium_notification.only'), {
+          show_alert: true,
+        });
+      }
       const stadions = await this.managers.getOwnerStadions(ownerId);
       if (stadions.length === 0) {
         await ctx.reply(t('manager.no_stadion'));
@@ -219,13 +241,20 @@ export class OwnerManagersUpdate {
   async onPick(@Ctx() ctx: MyContext): Promise<void> {
     try {
       const ownerId = this.ownerId(ctx);
+
       if (!ownerId) return await this.deny(ctx);
+      const t = await this.tr(ctx);
+      if (!(await this.hasActivePremium(ownerId))) {
+        ctx.answerCbQuery(t('premium.premium_notification.only'), {
+          show_alert: true,
+        });
+      }
 
       const stadionId = Number(this.param(ctx, 2));
       const stadions = await this.managers.getOwnerStadions(ownerId);
       if (!stadions.some((s) => s.id === stadionId)) return;
 
-      const current = ctx.session.managerPick ?? []; 
+      const current = ctx.session.managerPick ?? [];
       ctx.session.managerPick = current.includes(stadionId)
         ? current.filter((id) => id !== stadionId)
         : [...current, stadionId];
@@ -366,6 +395,63 @@ export class OwnerManagersUpdate {
 
   // ───────────── 6) O'chirish (tasdiqlashsiz) ─────────────
 
+  @Action(/^ownMgr_delask_\d+_\d+$/)
+  async onDeleteAsk(@Ctx() ctx: MyContext): Promise<void> {
+    try {
+      const ownerId = this.ownerId(ctx);
+      if (!ownerId) return await this.deny(ctx);
+
+      const t = await this.tr(ctx);
+      const managerId = Number(this.param(ctx, 2));
+      const page = Number(this.param(ctx, 3)) || 1;
+
+      const m = await this.managers.getManagerCard(ownerId, managerId);
+      if (!m) {
+        await ctx
+          .answerCbQuery(t('manager.not_found'), { show_alert: true })
+          .catch(() => undefined);
+        await this.renderList(ctx, ownerId, page);
+        return;
+      }
+
+      const text = t('manager.delete_confirm', { name: this.esc(m.name) });
+      const kb = Markup.inlineKeyboard([
+        [
+          Markup.button.callback(
+            t('manager.btn_confirm_delete'),
+            `ownMgr_del_${managerId}_${page}`,
+          ),
+          Markup.button.callback(
+            t('manager.btn_cancel'),
+            `ownMgr_delno_${managerId}_${page}`,
+          ),
+        ],
+      ]);
+
+      await this.show(ctx, text, kb);
+    } catch (error) {
+      await this.utils.errorFunction(ctx, error, ErrorContext.OWNER);
+    } finally {
+      await ctx.answerCbQuery().catch(() => undefined);
+    }
+  }
+
+  @Action(/^ownMgr_delno_\d+_\d+$/)
+  async onDeleteCancel(@Ctx() ctx: MyContext): Promise<void> {
+    try {
+      const ownerId = this.ownerId(ctx);
+      if (!ownerId) return await this.deny(ctx);
+
+      const managerId = Number(this.param(ctx, 2));
+      const page = Number(this.param(ctx, 3)) || 1;
+
+      await this.renderCard(ctx, ownerId, managerId, page);
+    } catch (error) {
+      await this.utils.errorFunction(ctx, error, ErrorContext.OWNER);
+    } finally {
+      await ctx.answerCbQuery().catch(() => undefined);
+    }
+  }
   @Action(/^ownMgr_del_\d+_\d+$/)
   async onDelete(@Ctx() ctx: MyContext): Promise<void> {
     try {
@@ -387,7 +473,7 @@ export class OwnerManagersUpdate {
           lang: removed.lang,
         });
         try {
-          await ctx.telegram.sendMessage(removed.telegramId, notice);
+          await ctx.telegram.sendMessage(removed.chatID, notice);
         } catch {
           // menejer botni bloklagan bo'lishi mumkin
         }

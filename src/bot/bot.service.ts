@@ -84,6 +84,7 @@ export class BotService {
   }
   async checket(ctx: MyContext) {
     const lang = await this.utils.langs(ctx);
+    void this.utils.syncUsername(ctx);
     try {
       const requiredChannels = await this.getRequiredChannels(ctx);
 
@@ -147,7 +148,7 @@ export class BotService {
       const manager = owner
         ? null
         : await this.prisma.manager.findFirst({
-            where: { telegramId: tgId, isActive: true },
+            where: { chatID: tgId, isActive: true },
             select: { ownerId: true, isPaused: true },
           });
 
@@ -161,8 +162,6 @@ export class BotService {
       }
 
       const ownerId = owner?.id ?? manager?.ownerId;
-
-      // Na owner, na menejer: mijoz yoki ro'yxatdan o'tish
       if (!ownerId) {
         const users = await this.prisma.users.findUnique({
           where: { chatID: tgId },

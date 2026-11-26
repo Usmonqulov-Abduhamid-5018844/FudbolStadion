@@ -6,15 +6,15 @@ import { Actor } from './actor';
 export class ActorService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async resolve(telegramId: string): Promise<Actor | null> {
+  async resolve(chatID: string): Promise<Actor | null> {
     const session = await this.prisma.sesion.findUnique({
-      where: { chat_id: telegramId },
+      where: { chat_id: chatID },
       select: { lang: true },
     });
     const language = session?.lang ?? 'uz';
 
     const owner = await this.prisma.owners.findUnique({
-      where: { chatID: telegramId },
+      where: { chatID: chatID },
       select: { id: true },
     });
     if (owner) {
@@ -29,7 +29,7 @@ export class ActorService {
 
     const m = await this.prisma.manager.findFirst({
       where: {
-        telegramId,
+        chatID,
         isActive: true,
         isPaused: false
       },

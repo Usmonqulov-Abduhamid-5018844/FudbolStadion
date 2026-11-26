@@ -423,7 +423,7 @@ export class OwnersService {
       const phone = actor.isManager
         ? (
             await this.prisma.manager.findFirst({
-              where: { ownerId: owner_id, telegramId: String(ctx.from?.id) },
+              where: { ownerId: owner_id, chatID: String(ctx.from?.id) },
               select: { phone: true },
             })
           )?.phone
@@ -585,7 +585,7 @@ export class OwnersService {
 
       if (actor.isManager) {
         const res = await this.prisma.manager.updateMany({
-          where: { ownerId: actor.ownerId, telegramId: String(ctx.from?.id) },
+          where: { ownerId: actor.ownerId, chatID: String(ctx.from?.id) },
           data: { phone },
         });
         if (res.count === 0) {

@@ -34,15 +34,16 @@ model Owners {
 }
 
 model Manager {
-  id         Int      @id @default(autoincrement())
-  ownerId    Int      @map("owner_id")
-  telegramId String   @unique @map("telegram_id")
-  name       String
-  phone      String?
-  isPaused   Boolean  @default(false) @map("is_paused")
-  isActive   Boolean  @default(true) @map("is_active")
-  createdAt  DateTime @default(now()) @map("created_at")
-  updatedAt  DateTime @updatedAt @map("updated_at")
+  id        Int      @id @default(autoincrement())
+  ownerId   Int      @map("owner_id")
+  chatID    String   @unique @map("telegram_id")
+  name      String
+  username  String?
+  phone     String?
+  isPaused  Boolean  @default(false) @map("is_paused")
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
 
   owner    Owners           @relation(fields: [ownerId], references: [id])
   stadions ManagerStadion[]

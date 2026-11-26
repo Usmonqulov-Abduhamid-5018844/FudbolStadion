@@ -86,7 +86,7 @@ export class ManagersService {
   }
 
   async acceptInvite(
-    telegramId: string,
+    chatID: string,
     name: string,
     token: string,
   ): Promise<AcceptInviteResult> {
@@ -95,7 +95,7 @@ export class ManagersService {
 
     // Owner o'z havolasini bosib qolsa, token yonib ketmasin
     const owner = await this.prisma.owners.findUnique({
-      where: { chatID: telegramId },
+      where: { chatID: chatID },
       select: { id: true },
     });
     if (owner) return { ok: false, reason: 'IS_OWNER' };
@@ -110,7 +110,7 @@ export class ManagersService {
 
       // Bir odam faqat bitta owner'ning menejeri bo'lishi mumkin
       const existing = await tx.manager.findUnique({
-        where: { telegramId },
+        where: { chatID },
         select: { ownerId: true, isActive: true },
       });
       if (existing?.isActive && existing.ownerId !== invite.ownerId) {
@@ -136,7 +136,7 @@ export class ManagersService {
       if (claimed.count === 0) return { ok: false, reason: 'INVALID' };
 
       const manager = await tx.manager.upsert({
-        where: { telegramId },
+        where: { chatID },
         update: {
           isActive: true,
           isPaused: false,
@@ -144,7 +144,7 @@ export class ManagersService {
           name: name.slice(0, 100),
         },
         create: {
-          telegramId,
+          chatID,
           ownerId: invite.ownerId,
           name: name.slice(0, 100),
         },
@@ -183,8 +183,9 @@ export class ManagersService {
       select: {
         id: true,
         name: true,
+        username: true,
         phone: true,
-        telegramId: true,
+        chatID: true,
         isPaused: true,
         createdAt: true,
         stadions: { select: { stadion: { select: { id: true, name: true } } } },
@@ -243,35 +244,27 @@ export class ManagersService {
     });
   }
 
-  // O'chirish (oldingi javobdagi removeManager o'zgarishsiz qoladi)
 
-  // O'chirish: yozuv o'chmaydi, isActive=false (bronlardagi tarix saqlanadi)
   async removeManager(
     ownerId: number,
     managerId: number,
-  ): Promise<{ telegramId: string; lang: string } | null> {
-    const removed = await this.prisma.$transaction(async (tx) => {
-      const manager = await tx.manager.findFirst({
-        where: { id: managerId, ownerId, isActive: true },
-        select: { telegramId: true },
-      });
-      if (!manager) return null;
-
-      const res = await tx.manager.updateMany({
-        where: { id: managerId, ownerId, isActive: true },
-        data: { isActive: false, isPaused: false },
-      });
-      if (res.count === 0) return null;
-
-      await tx.managerStadion.deleteMany({ where: { managerId } });
-      return manager;
+  ): Promise<{ chatID: string; lang: string } | null> {
+    const manager = await this.prisma.manager.findFirst({
+      where: { id: managerId, ownerId },
+      select: { chatID: true },
     });
-    if (!removed) return null;
+    if (!manager) return null;
+
+    // ManagerStadion qatorlari Cascade bilan o'zi o'chadi
+    const res = await this.prisma.manager.deleteMany({
+      where: { id: managerId, ownerId },
+    });
+    if (res.count === 0) return null;
 
     const session = await this.prisma.sesion.findUnique({
-      where: { chat_id: removed.telegramId },
+      where: { chat_id: manager.chatID },
       select: { lang: true },
     });
-    return { telegramId: removed.telegramId, lang: session?.lang ?? 'uz' };
+    return { chatID: manager.chatID, lang: session?.lang ?? 'uz' };
   }
 }

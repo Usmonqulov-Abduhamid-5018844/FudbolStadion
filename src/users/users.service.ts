@@ -519,6 +519,7 @@ export class UsersService {
             ctx.session.stadionMessages = [];
           }
           await this.answerCb(ctx);
+          ctx.session.stadionFromSearch = false;
           return this.userSwitch(ctx, 'stadionSearch', lang);
         }
         case 'help':
@@ -1453,6 +1454,28 @@ export class UsersService {
     });
     return sent.message_id;
   }
+  /** Stadionga biriktirilgan faol menejerning telefoni, bo'lmasa egasiniki */
+  private async getContactPhone(stadion: IStadion): Promise<string | null> {
+    const [manager, owner] = await Promise.all([
+      this.prisma.manager.findFirst({
+        where: {
+          ownerId: stadion.owner_id,
+          isActive: true,
+          isPaused: false,
+          phone: { not: null },
+          stadions: { some: { stadionId: stadion.id } },
+        },
+        orderBy: { createdAt: 'asc' },
+        select: { phone: true },
+      }),
+      this.prisma.owners.findUnique({
+        where: { id: stadion.owner_id },
+        select: { phone: true },
+      }),
+    ]);
+
+    return manager?.phone?.trim() || owner?.phone || null;
+  }
 
   async stadionAll_data(
     ctx: MyContext,
@@ -1463,24 +1486,27 @@ export class UsersService {
   ) {
     try {
       await this.answerCb(ctx);
-      const owner = await this.prisma.owners.findUnique({
-        where: { id: stadion.owner_id },
-        select: { phone: true },
-      });
 
-      const text = this.buildStadionCard(lang, stadion, owner?.phone, {
+      if (isSeorch) ctx.session.stadionFromSearch = true;
+      const fromSearch = ctx.session.stadionFromSearch === true;
+
+      console.log('stadionAll_data', { isSeorch, fromSearch, id: stadion.id });
+
+      const contactPhone = await this.getContactPhone(stadion);
+
+      const text = this.buildStadionCard(lang, stadion, contactPhone, {
         distanceKm,
         bold: true,
       });
 
       const searchBack = 'back_user_6';
-      const textBack = isSeorch
+      const textBack = fromSearch
         ? searchBack
         : JSON.stringify({
             type: 'user_back_regionItems',
             id: stadion.region_id,
           });
-      const photoBack = isSeorch
+      const photoBack = fromSearch
         ? searchBack
         : JSON.stringify({
             type: 'user_back_regionItems_Id',
@@ -1519,12 +1545,9 @@ export class UsersService {
 
   async stadionFavorite(ctx: MyContext, lang: string, stadion: IStadion) {
     try {
-      const owner = await this.prisma.owners.findUnique({
-        where: { id: stadion.owner_id },
-        select: { phone: true },
-      });
+      const contackPhone = await this.getContactPhone(stadion);
 
-      const text = this.buildStadionCard(lang, stadion, owner?.phone, {
+      const text = this.buildStadionCard(lang, stadion, contackPhone, {
         bold: false,
       });
 
@@ -1796,18 +1819,21 @@ export class UsersService {
         await ctx.reply(this.t(lang, 'booking.stadion.noWorkingHours'));
         return;
       }
+      const fromSearch = ctx.session.stadionFromSearch === true;
 
-      buttons.push(
-        this.backButton(
-          lang,
-          isOwnerFlow
-            ? `Newbooking_firstName_${stadion.owner.id}_${lang}`
-            : JSON.stringify({
-                type: 'Continue_back_stadion',
-                id: stadion.region_item_id,
-              }),
-        ),
-      );
+      let backData: string;
+      if (isOwnerFlow) {
+        backData = `Newbooking_firstName_${stadion.owner.id}_${lang}`;
+      } else if (fromSearch) {
+        backData = 'back_user_6';
+      } else {
+        backData = JSON.stringify({
+          type: 'Continue_back_stadion',
+          id: stadion.region_item_id,
+        });
+      }
+
+      buttons.push(this.backButton(lang, backData));
 
       await this.utils.safeEditOrReply(
         ctx,

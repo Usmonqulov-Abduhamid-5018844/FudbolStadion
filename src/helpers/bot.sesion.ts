@@ -50,7 +50,8 @@ export interface ISession {
     stadionId: number | null;
     isAllStadiums: boolean;
   };
-  managerPick: number[]
+  managerPick: number[];
+  stadionFromSearch?: boolean;
 }
 export interface Stadion {
   step: number;

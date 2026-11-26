@@ -182,6 +182,7 @@ export const INITIAL_SESSION: ISession = {
     off: null,
   },
   managerPick: [],
+  stadionFromSearch: false,
 };
 
 export enum PremiumPlan {
@@ -232,25 +233,25 @@ export const getPremiumPaymentDescription = (
 };
 
 export enum Premium_price {
-  MONTH_1 = '1k',
-  MONTH_3 = '99k',
-  YEAR_1 = '299k',
+  MONTH_1 = '49k',
+  MONTH_3 = '129k',
+  YEAR_1 = '399k',
 }
+
 export const PREMIUM_PLANS = {
   MONTH_1: {
-    price: 1000,
+    price: 49000,
     discount: null,
   },
   MONTH_3: {
-    price: 99000,
-    discount: 117000,
+    price: 129000,
+    discount: 147000, // 49 000 x 3
   },
   YEAR_1: {
-    price: 299000,
-    discount: 468000,
+    price: 399000,
+    discount: 588000, // 49 000 x 12
   },
 } as const;
-
 export const CURRENCY_LABELS = {
   uz: "so'm",
   ru: 'сум',

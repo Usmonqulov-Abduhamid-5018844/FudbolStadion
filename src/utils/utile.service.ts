@@ -84,7 +84,7 @@ export class UtilisService implements OnModuleInit {
   async isChecket(
     chatID: string,
     ctx: MyContext,
-  ): Promise<'owner' |'manager'| 'user' | 'none' | 'error'> {
+  ): Promise<'owner' | 'manager' | 'user' | 'none' | 'error'> {
     try {
       const owner = await this.prisma.owners.findUnique({
         where: { chatID },
@@ -92,10 +92,10 @@ export class UtilisService implements OnModuleInit {
       });
       if (owner) return 'owner';
       const manager = await this.prisma.manager.findUnique({
-        where:{telegramId:chatID},
-        select:{id:true}
-      })
-      if(manager) return "manager"
+        where: { chatID: chatID },
+        select: { id: true },
+      });
+      if (manager) return 'manager';
 
       const user = await this.prisma.users.findUnique({
         where: { chatID },
@@ -790,8 +790,13 @@ export class UtilisService implements OnModuleInit {
   formatPrice = (plan: keyof typeof PREMIUM_PLANS, lang: string) => {
     const p = PREMIUM_PLANS[plan];
     const currency = CURRENCY_LABELS[lang] ?? CURRENCY_LABELS[DEFAULT_LANG];
+
     if (p.discount) {
-      return `${formatSum(p.price)} ${currency}\n\n❌ <s>${formatSum(p.discount)} ${currency}</s>`;
+      const percent = Math.round((1 - p.price / p.discount) * 100);
+      return (
+        `${formatSum(p.price)} ${currency}\n\n` +
+        `❌ <s>${formatSum(p.discount)} ${currency}</s>    <b>-${percent}%</b>`
+      );
     }
     return `${formatSum(p.price)} ${currency}`;
   };
@@ -1134,6 +1139,35 @@ export class UtilisService implements OnModuleInit {
   todayLocal(): Date {
     const z = toZonedTime(new Date(), APP_TZ);
     return new Date(Date.UTC(z.getFullYear(), z.getMonth(), z.getDate()));
+  }
+  // username-sync.ts
+  async syncUsername(ctx: MyContext): Promise<void> {
+    try {
+      // ctx dan qiymatlarni darhol, birinchi await'dan oldin olamiz
+      const from = ctx.from;
+      if (!from) return;
+
+      const chatID = String(from.id); // chatID String bo'lsa: String(from.id)
+      const username = from.username ?? null;
+
+      // Faqat bazadagi username mos kelmasa yoziladi
+      const where =
+        username === null
+          ? { chatID, NOT: { username: null } }
+          : {
+              chatID,
+              OR: [{ username: null }, { username: { not: username } }],
+            };
+
+      // Odam faqat bitta rolda, shuning uchun uchala jadvaldan faqat bittasi mos keladi
+      await Promise.all([
+        this.prisma.users.updateMany({ where, data: { username } }),
+        this.prisma.owners.updateMany({ where, data: { username } }),
+        this.prisma.manager.updateMany({ where, data: { username } }),
+      ]);
+    } catch {
+      // ataylab e'tiborsiz: asosiy oqimga ta'sir qilmasin
+    }
   }
 }
 

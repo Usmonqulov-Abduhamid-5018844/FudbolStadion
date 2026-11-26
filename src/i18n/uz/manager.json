@@ -25,7 +25,12 @@
   "status_active": "🟢 <b>Holati:</b> faol",
   "status_paused": "⏸ <b>Holati:</b> to'xtatilgan",
   "no_stadions": "⚠️ Stadion biriktirilmagan",
-  "card": "<b>👔 {name}</b>\n━━━━━━━━━━\n\n📞 <b>Telefon:</b> {phone}\n\n📅 <b>Qo'shilgan:</b> {date}\n\n✅ <b>Tasdiqlagan bronlari:</b> {handled}\n\n{status}\n\n🏟 <b>Biriktirilgan stadionlar:</b>\n\n{stadions}",
 
-  "paused_notice": "⏸ Sizning menejerlik faoliyatingiz vaqtincha to'xtatilgan.\nBatafsil ma'lumot olish uchun stadion egasi bilan bog'laning."
+  "card": "<b>👔 {name}</b>\n━━━━━━━━━━\n\n📞 <b>Telefon:</b> {phone}\n\n💬 <b>Telegram:</b> {contact}\n\n📅 <b>Qo'shilgan:</b> {date}\n\n✅ <b>Tasdiqlagan bronlari:</b> {handled}\n\n{status}\n\n🏟 <b>Biriktirilgan stadionlar:</b>\n\n{stadions}",
+
+  "paused_notice": "⏸ Sizning menejerlik faoliyatingiz vaqtincha to'xtatilgan.\nBatafsil ma'lumot olish uchun stadion egasi bilan bog'laning.",
+
+"delete_confirm": "⚠️ <b>{name}</b> menejerini o'chirmoqchimisiz?\n\nBu amalni qaytarib bo'lmaydi: menejer ro'yxatdan butunlay o'chadi va stadionlardan ajratiladi. Vaqtincha to'xtatmoqchi bo'lsangiz, <b>«Vaqtinchalik to'xtatish»</b> tugmasidan foydalaning.",
+"btn_confirm_delete": "✅ Ha, o'chirish",
+"btn_cancel": "❌ Yo'q"
 }

@@ -25,6 +25,10 @@
   "status_active": "🟢 <b>Status:</b> active",
   "status_paused": "⏸ <b>Status:</b> paused",
   "no_stadions": "⚠️ No stadiums assigned",
-  "card": "<b>👔 {name}</b>\n━━━━━━━━━━\n\n📞 <b>Phone:</b> {phone}\n\n📅 <b>Added:</b> {date}\n\n✅ <b>Bookings confirmed:</b> {handled}\n\n{status}\n\n🏟 <b>Assigned stadiums:</b>\n\n{stadions}",
-  "paused_notice": "⏸ Your manager access has been temporarily paused.\nPlease contact the stadium owner for details."
+  "card": "<b>👔 {name}</b>\n━━━━━━━━━━\n\n📞 <b>Phone:</b> {phone}\n\n💬 <b>Telegram:</b> {contact}\n\n📅 <b>Joined:</b> {date}\n\n✅ <b>Confirmed bookings:</b> {handled}\n\n{status}\n\n🏟 <b>Assigned stadiums:</b>\n\n{stadions}",
+  "paused_notice": "⏸ Your manager access has been temporarily paused.\nPlease contact the stadium owner for details.",
+
+"delete_confirm": "⚠️ Delete manager <b>{name}</b>?\n\nThis cannot be undone: the manager will be removed completely and unassigned from all stadiums. If you only want to disable them temporarily, use the <b>Pause temporarily</b> button.",
+  "btn_confirm_delete": "✅ Yes, delete",
+  "btn_cancel": "❌ No"
 }
