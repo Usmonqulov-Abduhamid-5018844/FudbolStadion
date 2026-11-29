@@ -10,7 +10,7 @@ import { statusMap } from 'src/helpers/bookingStatus';
 import { MyContext } from 'src/helpers/bot.sesion';
 import { formatDate, formatDateTime } from 'src/helpers/dateFormat';
 import { IBooking, PLAN_LABELS, Premium_price } from 'src/helpers/interface';
-import { ErrorContext } from 'src/helpers/interface/enum';
+import { Booking_limit, ErrorContext } from 'src/helpers/interface/enum';
 import { isEmailFormat } from 'src/helpers/isEmailChecked';
 import { getLocation } from 'src/helpers/lokationSeorch';
 import { getPaymentText } from 'src/helpers/peyments_type';
@@ -27,7 +27,6 @@ import { Markup } from 'telegraf';
 import {
   Actor,
   bookingScope,
-  canAccessStadion,
   isOwnerActor,
   stadionScope,
 } from 'src/common/actor/actor';
@@ -66,17 +65,17 @@ const AD_LISTS: Partial<
   >
 > = {
   ACTIVE: {
-    limit: 1,
+    limit: 2,
     empty: 'advertisement.no_active_ads',
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
   },
   PENDING: {
-    limit: 1,
+    limit: Booking_limit,
     empty: 'advertisement.no_pending_ads',
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
   },
   EXPIRED: {
-    limit: 4,
+    limit: Booking_limit,
     empty: 'advertisement.no_expired_ads',
     orderBy: [{ expiresAt: 'desc' }, { id: 'desc' }],
   },

@@ -14,7 +14,7 @@ import { formatSum } from 'src/utils/utile.service';
 import { I18nService } from 'nestjs-i18n';
 import { MyContext } from 'src/helpers/bot.sesion';
 import { PLAN_LABELS } from 'src/helpers/interface';
-import { ErrorContext } from 'src/helpers/interface/enum';
+import { Admin_menu, Admin_owners, Booking_limit, ErrorContext } from 'src/helpers/interface/enum';
 import { getLocation } from 'src/helpers/lokationSeorch';
 import { getPremiumReasonText } from 'src/helpers/reason';
 import { NotifikationService } from 'src/notifikation/notifikation.service';
@@ -395,16 +395,15 @@ export class AdminService {
     lang: string,
   ): Promise<void> {
     const t = this.tr(lang);
-    const cfg = STADIUM_LISTS[key];
-    const limit = 5;
+    const cfg = STADIUM_LISTS[key]
     const where = { admin_status: cfg.status as AdminStatus };
 
     const [list, total] = await Promise.all([
       this.prisma.stadion.findMany({
         where,
         orderBy: { id: 'asc' },
-        skip: (currentPage - 1) * limit,
-        take: limit,
+        skip: (currentPage - 1) * Booking_limit,
+        take: Booking_limit,
       }),
       this.prisma.stadion.count({ where }),
     ]);
@@ -414,7 +413,7 @@ export class AdminService {
       return;
     }
 
-    const totalPages = Math.ceil(total / limit);
+    const totalPages = Math.ceil(total / Booking_limit);
     const rows: InlineKeyboardButton[][] = list.map((s) => [
       {
         text: `🏟 ${s.name.length > 30 ? `${s.name.slice(0, 30)}...` : s.name}`,
@@ -457,7 +456,6 @@ export class AdminService {
   ): Promise<void> {
     const t = this.tr(lang);
     const cfg = OWNER_LISTS[key];
-    const limit = 10;
     const where = { status: cfg.status as Admin_S };
 
     const [owners, total] = await Promise.all([
@@ -465,8 +463,8 @@ export class AdminService {
         where,
         select: { id: true, full_name: true },
         orderBy: { id: 'asc' },
-        skip: (currentPage - 1) * limit,
-        take: limit,
+        skip: (currentPage - 1) * Admin_owners,
+        take: Admin_owners,
       }),
       this.prisma.owners.count({ where }),
     ]);
@@ -476,7 +474,7 @@ export class AdminService {
       return;
     }
 
-    const totalPages = Math.ceil(total / limit);
+    const totalPages = Math.ceil(total / Admin_owners);
     const rows: InlineKeyboardButton[][] = owners.map((o) => [
       {
         text: `👤 ${o.full_name}`,
@@ -1245,7 +1243,6 @@ export class AdminService {
   ): Promise<void> {
     const lang = await this.utils.langs(ctx);
     const t = this.tr(lang);
-    const limit = 5;
     const histPage = Math.max(1, historyPage || 1);
     const back = (callback_data: string): InlineKeyboardButton[] => [
       { text: t('schedule.back'), callback_data },
@@ -1331,8 +1328,8 @@ export class AdminService {
               },
             },
             orderBy: { endDate: 'desc' },
-            skip: (histPage - 1) * limit,
-            take: limit,
+            skip: (histPage - 1) * Admin_menu,
+            take: Admin_menu,
           }),
           this.prisma.subscription.count({ where }),
         ]);
@@ -1344,7 +1341,7 @@ export class AdminService {
           return;
         }
 
-        const totalPages = Math.ceil(total / limit);
+        const totalPages = Math.ceil(total / Admin_menu);
         const historyText = history
           .map((item, index) => {
             const transaction = item.premiumTransactions[0];
@@ -1357,7 +1354,7 @@ export class AdminService {
                 : t('admin.premium_history.provider.unknown');
 
             return t('admin.premium_history.history.item', {
-              index: (histPage - 1) * limit + index + 1,
+              index: (histPage - 1) * Admin_menu + index + 1,
               plan: PLAN_LABELS[lang][item.plan],
               reason: getPremiumReasonText(item.reason, this.i18n, lang),
               startDate: formatDateTime(item.startDate, lang),
@@ -1430,8 +1427,8 @@ export class AdminService {
             where,
             select: { id: true, name: true },
             orderBy: { id: 'asc' },
-            skip: (histPage - 1) * limit,
-            take: limit,
+            skip: (histPage - 1) * Admin_menu,
+            take: Admin_menu,
           }),
           this.prisma.stadion.count({ where }),
         ]);
@@ -1443,7 +1440,7 @@ export class AdminService {
           return;
         }
 
-        const totalPages = Math.ceil(total / limit);
+        const totalPages = Math.ceil(total / Admin_menu);
         const rows: InlineKeyboardButton[][] = stadions.map((s) => [
           {
             text: `🏟 ${s.name.length > 25 ? `${s.name.slice(0, 25)}...` : s.name}`,

@@ -61,6 +61,7 @@ import { formatDate } from 'src/helpers/dateFormat';
 import { NotifikationService } from 'src/notifikation/notifikation.service';
 import {
   AlertType,
+  Booking_limit,
   ErrorContext,
   scheduleType,
 } from 'src/helpers/interface/enum';
@@ -823,7 +824,6 @@ export class BotUpdate {
       const [, type, ownerIdStr, pageStr] = ctx.callbackQuery.data.split('_');
       const ownerId = Number(ownerIdStr);
       const page = Math.max(1, Number(pageStr));
-      const limit = 1;
 
       const actor = ctx.actor;
       if (!actor || actor.ownerId !== ownerId) {
@@ -887,8 +887,8 @@ export class BotUpdate {
             user: true,
           },
           orderBy,
-          skip: (page - 1) * limit,
-          take: limit,
+          skip: (page - 1) * Booking_limit,
+          take: Booking_limit,
         }),
         this.prisma.booking.count({ where }),
       ]);
@@ -916,7 +916,7 @@ export class BotUpdate {
         ctx,
         page,
         total,
-        limit,
+        Booking_limit,
         lang,
         `ownerBooking_${type}_${ownerId}`,
       );
@@ -1160,7 +1160,6 @@ export class BotUpdate {
           throw new Error(`Noto'g'ri status: ${action}`);
         }
 
-        const limit = 5;
         const where: Prisma.BookingWhereInput = {
           ...bookingScope(actor),
           status,
@@ -1173,8 +1172,8 @@ export class BotUpdate {
               stadion: { include: { region: true, region_items: true } },
               user: true,
             },
-            skip: (page - 1) * limit,
-            take: limit,
+            skip: (page - 1) * Booking_limit,
+            take: Booking_limit,
           }),
           this.prisma.booking.count({ where }),
         ]);
@@ -1202,7 +1201,7 @@ export class BotUpdate {
           ctx,
           page,
           total,
-          limit,
+          Booking_limit,
           lang,
           `bookingAllData_${action}_${ownerId}`,
         );
@@ -1346,7 +1345,6 @@ export class BotUpdate {
         await this.deny(ctx, lang);
         return;
       }
-      const limit = 4;
       const t = (key: string): string => this.i18n.translate(key, { lang });
       const base = this.utils.todayLocal();
 
@@ -1374,8 +1372,8 @@ export class BotUpdate {
         this.prisma.booking.findMany({
           where,
           orderBy,
-          skip: (page - 1) * limit,
-          take: limit,
+          skip: (page - 1) * Booking_limit,
+          take: Booking_limit,
           include: {
             stadion: {
               include: { region: true, region_items: true, owner: true },
@@ -1409,7 +1407,7 @@ export class BotUpdate {
         ctx,
         page,
         total,
-        limit,
+        Booking_limit,
         lang,
         `bookingFilter_${action}_${stadionId}`,
       );
@@ -3936,18 +3934,17 @@ export class BotUpdate {
   ): Promise<void> {
     const t = this.tr(lang);
     const cfg = BotUpdate.NOTIFICATION_LISTS[mode];
-    const limit = 5;
     const where = { ownerId, isRead: cfg.isRead };
 
     const total = await this.prisma.notification.count({ where });
-    const totalPages = Math.max(1, Math.ceil(total / limit));
+    const totalPages = Math.max(1, Math.ceil(total / Booking_limit));
     const page = Math.min(Math.max(1, Number(rawPage) || 1), totalPages);
 
     const notifications = await this.prisma.notification.findMany({
       where,
       orderBy: { createdAt: 'desc' },
-      skip: (page - 1) * limit,
-      take: limit,
+      skip: (page - 1) * Booking_limit,
+      take: Booking_limit,
     });
     if (!notifications.length) {
       await this.alertBox(ctx, t(cfg.empty));

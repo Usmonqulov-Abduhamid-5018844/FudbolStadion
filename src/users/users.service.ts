@@ -27,7 +27,12 @@ import {
 } from '@prisma/client';
 import { formatDate } from 'src/helpers/dateFormat';
 import { canPayByCard, getStadionIds } from 'src/helpers/stadions';
-import { ErrorContext, scheduleType } from 'src/helpers/interface/enum';
+import {
+  Booking_limit,
+  ErrorContext,
+  scheduleType,
+  UserBooking_regions,
+} from 'src/helpers/interface/enum';
 import { PaylovService } from 'src/paylov/paylov.service';
 import { canAccessStadion, stadionScope } from 'src/common/actor/actor';
 
@@ -762,7 +767,6 @@ export class UsersService {
   }
 
   private async showActiveBookings(ctx: MyContext, lang: string, page: number) {
-    const limit = 2;
     const user = await this.findCurrentUser(ctx);
     if (!user) {
       await this.utils.errorFunction(
@@ -793,8 +797,8 @@ export class UsersService {
             },
           },
         },
-        skip: (page - 1) * limit,
-        take: limit,
+        skip: (page - 1) * Booking_limit,
+        take: Booking_limit,
       }),
       this.prisma.booking.count({
         where: {
@@ -852,7 +856,7 @@ export class UsersService {
             item.startAt,
             item.endAt,
             page,
-            limit,
+            Booking_limit,
             total,
             item.check_in,
             lang,
@@ -862,7 +866,7 @@ export class UsersService {
       ctx.session.bookingBrones.push(send.message_id);
     }
 
-    const totalPages = Math.ceil(total / limit);
+    const totalPages = Math.ceil(total / Booking_limit);
     if (totalPages > 1) {
       const send = await ctx.reply(this.t(lang, 'stadions.Select'), {
         reply_markup: {
@@ -882,7 +886,6 @@ export class UsersService {
   }
 
   private async showBookingHistory(ctx: MyContext, lang: string, page: number) {
-    const limit = 4;
     const user = await this.findCurrentUser(ctx);
     if (!user) {
       await this.utils.errorFunction(
@@ -926,8 +929,8 @@ export class UsersService {
             select: { refunded_sum: true },
           },
         },
-        skip: (page - 1) * limit,
-        take: limit,
+        skip: (page - 1) * Booking_limit,
+        take: Booking_limit,
       }),
       this.prisma.booking.count({
         where: {
@@ -991,7 +994,7 @@ export class UsersService {
 
     const message = `${this.t(lang, 'bookingHistory.booking.history_title')}\n\n${blocks.join('\n\n━━━━━━━━━━━━━━━━━━━━\n\n')}`;
 
-    const totalPages = Math.ceil(total / limit);
+    const totalPages = Math.ceil(total / Booking_limit);
     const keyboard: InlineKeyboardButton[][] = [];
     if (totalPages > 1) {
       keyboard.push(
@@ -1011,7 +1014,6 @@ export class UsersService {
   }
 
   private async showFavorites(ctx: MyContext, lang: string, page: number) {
-    const limit = 4;
     const where = {
       chat_id: String(ctx.from?.id),
       stadion: {
@@ -1027,8 +1029,8 @@ export class UsersService {
         where,
         orderBy: { createdAt: 'desc' },
         include: { stadion: { include: { region: true, region_items: true } } },
-        skip: (page - 1) * limit,
-        take: limit,
+        skip: (page - 1) * Booking_limit,
+        take: Booking_limit,
       }),
       this.prisma.myFavoriteStadium.count({ where }),
     ]);
@@ -1047,7 +1049,7 @@ export class UsersService {
       await this.stadionFavorite(ctx, lang, favorite.stadion);
     }
 
-    const totalPages = Math.ceil(total / limit);
+    const totalPages = Math.ceil(total / Booking_limit);
     if (totalPages <= 1) return;
 
     await this.utils.safeEditOrReply(ctx, this.t(lang, 'stadions.Select'), {
@@ -1112,7 +1114,6 @@ export class UsersService {
   }
 
   private async showCheapStadions(ctx: MyContext, lang: string, page: number) {
-    const limit = 4;
     await this.answerCb(ctx);
     await ctx.deleteMessage().catch(() => undefined);
 
@@ -1126,8 +1127,8 @@ export class UsersService {
         where,
         include: { region: true, region_items: true },
         orderBy: { price: 'asc' },
-        skip: (page - 1) * limit,
-        take: limit,
+        skip: (page - 1) * Booking_limit,
+        take: Booking_limit,
       }),
       this.prisma.stadion.count({ where }),
     ]);
@@ -1145,7 +1146,7 @@ export class UsersService {
       await this.stadionAll_data(ctx, lang, stadion, '', true);
     }
 
-    const totalPages = Math.ceil(total / limit);
+    const totalPages = Math.ceil(total / Booking_limit);
     if (totalPages <= 1) return;
 
     const send = await ctx.reply(this.t(lang, 'stadions.Select'), {
@@ -1289,7 +1290,6 @@ export class UsersService {
     page: number = 1,
   ) {
     try {
-      const limit = 10;
       const currentPage = Math.max(1, Number(page) || 1);
 
       if (ctx.session.stadionMessages?.length) {
@@ -1332,7 +1332,7 @@ export class UsersService {
       });
 
       const total = sorted.length;
-      const totalPages = Math.ceil(total / limit);
+      const totalPages = Math.ceil(total / UserBooking_regions);
 
       // Eski tugmadan keyin sahifa mavjud bo'lmasa, birinchi sahifaga qaytamiz
       if (currentPage > totalPages) {
@@ -1340,8 +1340,8 @@ export class UsersService {
       }
 
       const stadions = sorted.slice(
-        (currentPage - 1) * limit,
-        currentPage * limit,
+        (currentPage - 1) * UserBooking_regions,
+        currentPage * UserBooking_regions,
       );
 
       const keyboard: InlineKeyboardButton[][] = stadions.map((stadion) => [
@@ -2801,8 +2801,6 @@ export class UsersService {
       }
 
       const currentPage = Math.max(1, Number(page) || 1);
-      const limit = 4;
-      // new Date('yyyy-MM-dd') UTC yarim tunga teng, shuning uchun hafta kuni ham UTC bo'yicha olinadi
       const dayOfWeek =
         searchDate.getUTCDay() === 0 ? 7 : searchDate.getUTCDay();
 
@@ -2853,8 +2851,8 @@ export class UsersService {
       const [stadions, total] = await Promise.all([
         this.prisma.stadion.findMany({
           where: whereCondition,
-          skip: (currentPage - 1) * limit,
-          take: limit,
+          skip: (currentPage - 1) * Booking_limit,
+          take: Booking_limit,
           include: { region: true, region_items: true },
         }),
         this.prisma.stadion.count({ where: whereCondition }),
@@ -2877,7 +2875,7 @@ export class UsersService {
         await this.stadionAll_data(ctx, lang, stadion, '', true);
       }
 
-      const totalPages = Math.ceil(total / limit);
+      const totalPages = Math.ceil(total / Booking_limit);
       if (totalPages <= 1) return;
 
       await ctx.reply(this.t(lang, 'booking.Select'), {
