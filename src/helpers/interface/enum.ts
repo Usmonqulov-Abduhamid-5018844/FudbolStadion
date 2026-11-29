@@ -100,7 +100,7 @@ export const CONTEXT_ALERT: Partial<Record<ErrorContext, AlertType>> = {
   [ErrorContext.BOOKING]: AlertType.ERROR,
 };
 
-export const Booking_limit = 4
+export const Booking_limit = 2
 export const Admin_owners = 10
-export const Admin_menu = 5
+export const Admin_menu = 2
 export const UserBooking_regions = 10
