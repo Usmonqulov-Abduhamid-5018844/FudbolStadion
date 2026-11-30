@@ -402,6 +402,8 @@ export class UsersService {
           .resize()
           .oneTime(),
       );
+      await this.utils.clear_user_SessionMessages(ctx);
+      await this.utils.deleteClickedMessage(ctx)
     } catch (error) {
       await this.utils.errorFunction(ctx, error, ErrorContext.USER);
     }
@@ -420,9 +422,9 @@ export class UsersService {
         );
         return;
       }
-
-      await ctx.reply(this.t(lang, 'settings.title'), {
-        reply_markup: {
+      ctx.session.user_step = "user_menu"
+      await this.utils.safeEditOrReply(ctx,this.t(lang, 'settings.title'), {
+       
           inline_keyboard: [
             [
               {
@@ -439,7 +441,7 @@ export class UsersService {
             this.backButton(lang, 'back_user_1'),
           ],
         },
-      });
+      );
       ctx.session.step = null;
     } catch (error) {
       await this.utils.errorFunction(ctx, error, ErrorContext.USER);
@@ -626,7 +628,7 @@ export class UsersService {
       switch (data) {
         case 'language': {
           await this.answerCb(ctx);
-          await ctx.reply(
+          await this.utils.safeEditOrReply(ctx,
             this.t(lang, 'common.START'),
             Markup.inlineKeyboard([
               [Markup.button.callback(`🇺🇿 O'zbekcha`, `lang_uz`)],
@@ -638,7 +640,7 @@ export class UsersService {
                   'back_user_2',
                 ),
               ],
-            ]),
+            ]).reply_markup
           );
           ctx.session.step = 'user_langs';
           return;
@@ -650,11 +652,10 @@ export class UsersService {
             await ctx.reply(this.t(lang, 'stadions.not_fount'));
             return;
           }
-          await ctx.reply(
+          await this.utils.safeEditOrReply(
+            ctx,
             `${this.t(lang, 'success.your_phone')} ${user.phone}`,
-            {
-              reply_markup: { inline_keyboard: this.phoneKeyboard(lang) },
-            },
+            { inline_keyboard: this.phoneKeyboard(lang) },
           );
           return;
         }
@@ -1169,6 +1170,7 @@ export class UsersService {
 
   async userBooking(ctx: MyContext, lang: string) {
     try {
+      ctx.session.user_step = 'user_menu';
       await this.utils.safeEditOrReply(
         ctx,
         this.t(lang, 'booking.stadion.menuTitle'),

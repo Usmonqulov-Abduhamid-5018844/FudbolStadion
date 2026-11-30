@@ -42,6 +42,8 @@ export interface ISession {
   kalanConfirment?: number[];
   ownerBrons: string | null;
   ownerDataFilter: string | null;
+  user_step: string | null;
+  user_step_messageId?: number[];
 
   advertisement: {
     title: string | null;

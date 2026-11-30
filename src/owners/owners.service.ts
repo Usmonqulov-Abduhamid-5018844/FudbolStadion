@@ -1676,6 +1676,7 @@ export class OwnersService {
           new Error('Stadion egasi topilmadi'),
           ErrorContext.OWNER,
         );
+        
 
       const backBtn = {
         text: this.i18n.translate('schedule.back', { lang }),

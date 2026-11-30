@@ -183,6 +183,8 @@ export const INITIAL_SESSION: ISession = {
   },
   managerPick: [],
   stadionFromSearch: false,
+  user_step:null,
+  user_step_messageId: []
 };
 
 export enum PremiumPlan {
@@ -240,7 +242,7 @@ export enum Premium_price {
 
 export const PREMIUM_PLANS = {
   MONTH_1: {
-    price: 49000,
+    price: 1000,
     discount: null,
   },
   MONTH_3: {

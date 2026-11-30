@@ -134,8 +134,13 @@ export class UtilisService implements OnModuleInit {
     try {
       await ctx.editMessageText(text, { parse_mode, reply_markup: keyboard });
     } catch (error) {
-      if (!this.shouldFallbackToReply(error)) return;
-      await ctx.reply(text, { parse_mode, reply_markup: keyboard });
+      const sent = await ctx.reply(text, {
+        parse_mode,
+        reply_markup: keyboard,
+      });
+      if (ctx.session.user_step === 'user_menu') {
+        (ctx.session.user_step_messageId ??= []).push(sent.message_id);
+      }
     }
   }
 
@@ -574,6 +579,15 @@ export class UtilisService implements OnModuleInit {
         .deleteMessages(ctx.session.ownerActiveBooking)
         .catch(() => undefined);
       ctx.session.ownerActiveBooking = [];
+    }
+  }
+  async clear_user_SessionMessages(ctx: MyContext) {
+    if (ctx.session.user_step_messageId?.length) {
+      await ctx
+        .deleteMessages(ctx.session.user_step_messageId)
+        .catch(() => undefined);
+      ctx.session.user_step = null;
+      ctx.session.user_step_messageId = [];
     }
   }
 
