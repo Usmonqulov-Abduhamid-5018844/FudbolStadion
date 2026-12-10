@@ -937,12 +937,12 @@ export class UtilisService implements OnModuleInit {
 
     let penalty = 0;
     let total = 0;
-    if (noshowCount >= 2) {
-      // penalty = (noshowCount - 1) * 20000;
-      // total = durationHours * pricePerHour + penalty;
-    } else {
-      total = durationHours * pricePerHour;
-    }
+    // if (noshowCount >= 2) {
+    //   penalty = (noshowCount - 1) * 20000;
+    //   total = durationHours * pricePerHour + penalty;
+    // } else {
+    // }
+    total = durationHours * pricePerHour;
 
     return {
       total,
