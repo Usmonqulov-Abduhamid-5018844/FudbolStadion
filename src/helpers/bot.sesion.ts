@@ -44,6 +44,7 @@ export interface ISession {
   ownerDataFilter: string | null;
   user_step: string | null;
   user_step_messageId?: number[];
+  partnerFor?:  number| null
 
   advertisement: {
     title: string | null;

@@ -1135,7 +1135,7 @@ export class UsersService {
     ]);
 
     if (!stadions.length) {
-      await ctx.reply(this.t(lang, 'stadions.stadions_not_found'), {
+      await ctx.reply(this.t(lang, 'stadions.cheap_stadions_not_found'), {
         reply_markup: {
           inline_keyboard: [this.backButton(lang, 'back_user_6')],
         },
@@ -1491,8 +1491,6 @@ export class UsersService {
 
       if (isSeorch) ctx.session.stadionFromSearch = true;
       const fromSearch = ctx.session.stadionFromSearch === true;
-
-      console.log('stadionAll_data', { isSeorch, fromSearch, id: stadion.id });
 
       const contactPhone = await this.getContactPhone(stadion);
 

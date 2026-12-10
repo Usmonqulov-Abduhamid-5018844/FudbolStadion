@@ -1,4 +1,4 @@
-import { RefundStatus } from '@prisma/client';
+import { PayoutStatus, RefundStatus } from '@prisma/client';
 
 export enum scheduleType {
   special = 'special',
@@ -103,4 +103,23 @@ export const CONTEXT_ALERT: Partial<Record<ErrorContext, AlertType>> = {
 export const Booking_limit = 2
 export const Admin_owners = 10
 export const Admin_menu = 2
-export const UserBooking_regions = 10
+export const UserBooking_regions = 5
+export const PAGE = 5; //Ownerning tranzaktionlari pagesi
+
+export type BizType = 'mchj' | 'ytt' | 'smz';
+export type TxList = 'book' | 'prem' | 'ref';
+
+export const PAYOUT_ICON: Record<PayoutStatus, string> = {
+  NONE: '⚪',
+  SUBMITTED: '📥',
+  CONTRACT_PENDING: '📝',
+  ACTIVE: '✅',
+  REJECTED: '❌',
+};
+
+export const ICON: Record<string, string> = {
+  SUCCESS: '✅',
+  PENDING: '⏳',
+  FAILED: '❌',
+  CANCELLED: '🚫',
+};

@@ -1,5 +1,11 @@
-import { forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
-import { AdvertisementStatus, Payments, Prisma } from '@prisma/client';
+import { forwardRef, Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import {
+  AdvertisementStatus,
+  Payments,
+  PayoutStatus,
+  Prisma,
+  TransactionStatus,
+} from '@prisma/client';
 import { InlineKeyboardButton } from '@telegraf/types';
 import { toZonedTime, format, formatInTimeZone } from 'date-fns-tz';
 import { I18nService } from 'nestjs-i18n';
@@ -10,7 +16,14 @@ import { statusMap } from 'src/helpers/bookingStatus';
 import { MyContext } from 'src/helpers/bot.sesion';
 import { formatDate, formatDateTime } from 'src/helpers/dateFormat';
 import { IBooking, PLAN_LABELS, Premium_price } from 'src/helpers/interface';
-import { Booking_limit, ErrorContext } from 'src/helpers/interface/enum';
+import {
+  BizType,
+  Booking_limit,
+  ErrorContext,
+  ICON,
+  PAGE,
+  TxList,
+} from 'src/helpers/interface/enum';
 import { isEmailFormat } from 'src/helpers/isEmailChecked';
 import { getLocation } from 'src/helpers/lokationSeorch';
 import { getPaymentText } from 'src/helpers/peyments_type';
@@ -30,6 +43,9 @@ import {
   isOwnerActor,
   stadionScope,
 } from 'src/common/actor/actor';
+
+type Button = { text: string; callback_data: string };
+
 
 const STADION_LIMITS = { maxCount: 100, side: 300, price: 1_500_000 } as const;
 const STADION_NAME_REGEX = /^[\p{L}\p{N}\s'’‘ʻʼ.-]{2,50}$/u;
@@ -98,6 +114,7 @@ export class OwnersService {
     @Inject(forwardRef(() => BotService))
     private readonly botService: BotService,
   ) {}
+
 
   private tr(lang: string) {
     return (key: string, args?: Record<string, unknown>): string =>
@@ -1096,7 +1113,7 @@ export class OwnersService {
           await this.utils.clearSessionMessages(ctx);
           ctx.session.ownerDataFilter = null;
           this.clearRegistorId(ctx);
-           await this.owner_Bron(ctx, lang);
+          await this.owner_Bron(ctx, lang);
           return;
 
         case '8':
@@ -1660,87 +1677,383 @@ export class OwnersService {
   }
   ////////////////////⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️////////////////////////////////
 
-  async owner_payout(ctx: MyContext, lang: string) {
+  //// Payout
+  async owner_payout(ctx: MyContext) {
     try {
-      const owner = await this.prisma.owners.findUnique({
-        where: { chatID: String(ctx.from?.id) },
-        select: {
-          id: true,
-          payout_status: true,
-          paylov_partner_id: true,
+      const lang = await this.utils.langs(ctx);
+      const owner = await this.guard(ctx, lang);
+      if (!owner) return;
+
+      switch (owner.payout_status) {
+        case PayoutStatus.NONE:
+          return await this.showTypes(ctx, lang);
+        case PayoutStatus.SUBMITTED:
+          return await this.showStatus(ctx, lang, 'notify.SUBMITTED');
+        case PayoutStatus.CONTRACT_PENDING:
+          return await this.showStatus(ctx, lang, 'notify.CONTRACT_PENDING');
+        case PayoutStatus.REJECTED:
+          return await this.showStatus(ctx, lang, 'notify.REJECTED', [
+            [{ text: this.t('retry', lang), callback_data: 'payout_retry' }],
+          ]);
+        case PayoutStatus.ACTIVE:
+          if (!owner.paylov_partner_id)
+            return await this.showStatus(ctx, lang, 'setup');
+          return await this.showMenu(ctx, lang);
+      }
+    } catch (error) {
+      await this.utils.errorFunction(ctx, error, ErrorContext.OWNER);
+    }
+  }
+
+  async retry(ctx: MyContext) {
+    try {
+      const lang = await this.utils.langs(ctx);
+      const owner = await this.guard(ctx, lang);
+      if (!owner) return;
+      if (owner.payout_status !== PayoutStatus.REJECTED)
+        return await this.owner_payout(ctx);
+      await this.showTypes(ctx, lang);
+    } catch (error) {
+      await this.utils.errorFunction(ctx, error, ErrorContext.OWNER);
+    }
+  }
+
+  async chooseType(ctx: MyContext, type: BizType) {
+    try {
+      const lang = await this.utils.langs(ctx);
+      const owner = await this.guard(ctx, lang);
+      if (!owner) return;
+      if (
+        owner.payout_status !== PayoutStatus.NONE &&
+        owner.payout_status !== PayoutStatus.REJECTED
+      ) {
+        return await this.owner_payout(ctx);
+      }
+      const url = process.env.PAYOUT_CONTACT_URL;
+      if (!url) throw new Error('PAYOUT_CONTACT_URL topilmadi');
+
+      await this.utils.safeEditOrReply(
+        ctx,
+        `${this.t(`docs.${type}`, lang)}\n\n${this.t('send_note', lang)}\n\n🆔 <code>${owner.id}</code>`,
+        {
+          inline_keyboard: [
+            [{ text: this.t('send_button', lang), url }],
+            this.backRow(lang, 'owner_payout'),
+          ],
         },
+      );
+    } catch (error) {
+      await this.utils.errorFunction(ctx, error, ErrorContext.OWNER);
+    }
+  }
+
+  async stats(ctx: MyContext) {
+    try {
+      const lang = await this.utils.langs(ctx);
+      const owner = await this.guard(ctx, lang);
+      if (!owner) return;
+      if (owner.payout_status !== PayoutStatus.ACTIVE)
+        return await this.owner_payout(ctx);
+
+      const txs = await this.prisma.tranzaktion.findMany({
+        where: {
+          status: TransactionStatus.SUCCESS,
+          refunded_at: null,
+          booking: { stadion: { owner_id: owner.id } },
+        },
+        select: { booking: { select: { total_price: true } } },
       });
-      if (!owner)
-        return await this.utils.errorFunction(
-          ctx,
-          new Error('Stadion egasi topilmadi'),
-          ErrorContext.OWNER,
+      const total = txs.reduce((s, x) => s + Number(x.booking.total_price), 0);
+
+      await this.utils.safeEditOrReply(
+        ctx,
+        `<b>${this.t('stats', lang)}</b>\n\n${this.t('count', lang)}: ${txs.length}\n${this.t('total', lang)}: ${formatSum(total)}`,
+        { inline_keyboard: [this.backRow(lang, 'owner_payout')] },
+      );
+    } catch (error) {
+      await this.utils.errorFunction(ctx, error, ErrorContext.OWNER);
+    }
+  }
+  async list(ctx: MyContext, kind: TxList, page: number) {
+    try {
+      const lang = await this.utils.langs(ctx);
+      const owner = await this.guard(ctx, lang);
+      if (!owner) return;
+
+      let items: { id: string | number; text: string }[] = [];
+      let total = 0;
+      let currentPage = Math.max(1, page);
+
+      if (kind === 'prem') {
+        const where = { owner_id: owner.id };
+        total = await this.prisma.premiumTransaction.count({ where });
+        currentPage = Math.min(
+          currentPage,
+          Math.max(1, Math.ceil(total / PAGE)),
         );
-        
 
-      const backBtn = {
-        text: this.i18n.translate('schedule.back', { lang }),
-        callback_data: 'back_owner_1',
-      };
+        const txs = await this.prisma.premiumTransaction.findMany({
+          where,
+          orderBy: { createdAt: 'desc' },
+          skip: (currentPage - 1) * PAGE,
+          take: PAGE,
+        });
+        items = txs.map((x) => ({
+          id: x.id,
+          text: `${ICON[x.status] ?? '•'} ${formatDate(x.createdAt, lang)} · ${PLAN_LABELS[lang][x.plan]} · ${Number(x.amount) ? formatSum(x.amount) : this.t('free', lang)}`,
+        }));
+      } else {
+        if (owner.payout_status !== PayoutStatus.ACTIVE) {
+          return await this.owner_payout(ctx);
+        }
+        const where: Prisma.TranzaktionWhereInput = {
+          booking: { stadion: { owner_id: owner.id } },
+          ...(kind === 'ref' ? { refunded_at: { not: null } } : {}),
+        };
+        total = await this.prisma.tranzaktion.count({ where });
+        currentPage = Math.min(
+          currentPage,
+          Math.max(1, Math.ceil(total / PAGE)),
+        );
 
-      const connectUrl = process.env.PAYLOV_CONNECT_URL;
+        const txs = await this.prisma.tranzaktion.findMany({
+          where,
+          include: { booking: { include: { stadion: true } } },
+          orderBy: { createdAt: 'desc' },
+          skip: (currentPage - 1) * PAGE,
+          take: PAGE,
+        });
+        items = txs.map((x) => ({
+          id: x.id,
+          text: `${x.refunded_at ? '↩️' : (ICON[x.status] ?? '•')} ${this.utils.formatCalendarDate(x.booking.date).slice(0, 5)} ${x.booking.start_time} · ${formatSum(x.booking.total_price)} · ${x.booking.stadion.name.slice(0, 15)}`,
+        }));
+      }
 
-      const connectRow = connectUrl
-        ? [
-            [
-              {
-                text: this.i18n.translate(
-                  'peyments.owner_payout.connect_button',
-                  { lang },
-                ),
-                url: connectUrl,
-              },
-            ],
-          ]
-        : [];
+      const totalPages = Math.max(1, Math.ceil(total / PAGE));
+      const rows: Button[][] = items.map((i) => [
+        { text: i.text, callback_data: `po_v_${kind}_${i.id}_${currentPage}` },
+      ]);
 
-      if (!owner.paylov_partner_id) {
-        await ctx.reply(
-          this.i18n.translate('peyments.owner_payout.empty.text', { lang }),
-          {
-            parse_mode: 'HTML',
-            reply_markup: { inline_keyboard: [...connectRow, [backBtn]] },
-          },
+      const nav: Button[] = [];
+      if (totalPages > 1) {
+        if (currentPage > 1) {
+          nav.push({
+            text: this.i18n.translate('stadions.Previous', { lang }),
+            callback_data: `po_${kind}_${currentPage - 1}`,
+          });
+        }
+        nav.push({
+          text: `📄 ${currentPage}/${totalPages}`,
+          callback_data: 'ignore',
+        });
+        if (currentPage < totalPages) {
+          nav.push({
+            text: this.i18n.translate('stadions.Next', { lang }),
+            callback_data: `po_${kind}_${currentPage + 1}`,
+          });
+        }
+      }
+
+      await this.utils.safeEditOrReply(
+        ctx,
+        `<b>${this.t(kind, lang)}</b>\n\n${rows.length ? this.t('list_hint', lang) : this.t('empty', lang)}`,
+        {
+          inline_keyboard: [
+            ...rows,
+            ...(nav.length ? [nav] : []),
+            this.backRow(lang, 'owner_payout'),
+          ],
+        },
+      );
+    } catch (error) {
+      await this.utils.errorFunction(ctx, error, ErrorContext.OWNER);
+    }
+  }
+  async view(ctx: MyContext, kind: TxList, id: string, page: number) {
+    try {
+      const lang = await this.utils.langs(ctx);
+      const owner = await this.guard(ctx, lang);
+      if (!owner) return;
+      const back = [this.backRow(lang, `po_${kind}_${page}`)];
+      const notFound = () =>
+        this.utils.safeEditOrReply(ctx, this.t('not_found', lang), {
+          inline_keyboard: back,
+        });
+
+      if (kind === 'prem') {
+        const tx = await this.prisma.premiumTransaction.findFirst({
+          where: { id, owner_id: owner.id },
+        });
+        if (!tx) return await notFound();
+
+        await this.utils.safeEditOrReply(
+          ctx,
+          this.i18n.translate('payout.detail.premium', {
+            lang,
+            args: {
+              status: this.label('tx_status', tx.status, lang),
+              plan: PLAN_LABELS[lang][tx.plan],
+              duration: tx.duration,
+              amount: Number(tx.amount)
+                ? formatSum(tx.amount)
+                : this.t('free', lang),
+              reason: getPremiumReasonText(tx.reason, this.i18n, lang),
+              provider: tx.gateway_method ?? '—',
+              created: formatDateTime(tx.createdAt, lang),
+            },
+          }) as string,
+          { inline_keyboard: back },
         );
         return;
       }
 
-      const isActive = canOwnerAcceptCard(owner);
-      const statusKey = isActive
-        ? 'active'
-        : String(owner.payout_status).toLowerCase();
+      if (owner.payout_status !== PayoutStatus.ACTIVE)
+        return await this.owner_payout(ctx);
+      const tx = await this.prisma.tranzaktion.findFirst({
+        where: { id, booking: { stadion: { owner_id: owner.id } } },
+        include: {
+          booking: { include: { stadion: true } },
+          user: { select: { full_name: true, phone: true } },
+        },
+      });
+      if (!tx) return await notFound();
 
-      const partnerId = owner.paylov_partner_id;
-      const maskedPartnerId =
-        partnerId.length > 4 ? `•••• ${partnerId.slice(-4)}` : partnerId;
+      const share =
+        tx.owner_amount != null
+          ? this.i18n.translate('payout.detail.share', {
+              lang,
+              args: { sum: formatSum(tx.owner_amount) },
+            })
+          : '';
+      const refund = tx.refund_status
+        ? this.i18n.translate('payout.detail.refund', {
+            lang,
+            args: {
+              status:
+                this.label('refund_status', tx.refund_status, lang) +
+                (tx.refunded_sum != null
+                  ? ` · ${formatSum(tx.refunded_sum)}`
+                  : ''),
+            },
+          })
+        : '';
 
-      await ctx.reply(
-        this.i18n.translate('peyments.owner_payout.info.text', {
+      await this.utils.safeEditOrReply(
+        ctx,
+        this.i18n.translate('payout.detail.booking', {
           lang,
           args: {
-            status: this.i18n.translate(
-              `peyments.owner_payout.status.${statusKey}`,
-              { lang, defaultValue: String(owner.payout_status) },
-            ),
-            partnerId: maskedPartnerId,
+            status: this.label('tx_status', tx.status, lang),
+            amount: formatSum(tx.amount ?? tx.booking.total_price),
+            share,
+            refund,
+            stadion: escapeHtml(tx.booking.stadion.name),
+            date: this.utils.formatCalendarDate(tx.booking.date),
+            time: `${tx.booking.start_time}–${tx.booking.end_time}`,
+            customerName: escapeHtml(tx.user.full_name),
+            customerPhone: escapeHtml(tx.user.phone),
+            method:`${tx.gateway_method}`||'—',
+            created: formatDateTime(tx.createdAt, lang),
+            paid: tx.paid_at ? formatDateTime(tx.paid_at, lang) : '—',
+            paymentId: tx.provider_payment_id
+              ? `<code>${escapeHtml(tx.provider_payment_id)}</code>`
+              : '—',
           },
-        }),
-        {
-          parse_mode: 'HTML',
-          reply_markup: {
-            inline_keyboard: [...(isActive ? [] : connectRow), [backBtn]],
-          },
-        },
+        }) as string,
+        { inline_keyboard: back },
       );
     } catch (error) {
-      await this.utils.errorFunction(ctx, error, ErrorContext.PAYMENT);
+      await this.utils.errorFunction(ctx, error, ErrorContext.OWNER);
     }
   }
+  private label(group: string, value: string, lang: string): string {
+    const text = this.t(`${group}.${value}`, lang);
+    return text.startsWith('payout.') ? value : text;
+  }
+  private async guard(ctx: MyContext, lang: string) {
+    const owner = await this.prisma.owners.findFirst({
+      where: { chatID: String(ctx.from!.id) },
+      select: {
+        id: true,
+        status: true,
+        payout_status: true,
+        paylov_partner_id: true,
+      },
+    });
+    const allowed = owner?.status === 'ACTIVE';
+
+    if (ctx.callbackQuery) {
+      await ctx
+        .answerCbQuery(allowed ? undefined : this.t('no_access', lang), {
+          show_alert: !allowed,
+        })
+        .catch(() => undefined);
+    }
+    if (!allowed) {
+      this.logger.warn(
+        `Payout bo'limiga ruxsatsiz urinish: userId=${ctx.from?.id}`,
+      );
+      return null;
+    }
+    return owner!;
+  }
+  private async showTypes(ctx: MyContext, lang: string) {
+    const types: BizType[] = ['mchj', 'ytt', 'smz'];
+    await this.utils.safeEditOrReply(ctx, this.t('choose', lang), {
+      inline_keyboard: [
+        ...types.map((type) => [
+          {
+            text: this.t(`type.${type}`, lang),
+            callback_data: `payout_type_${type}`,
+          },
+        ]),
+        [{ text: this.t('prem', lang), callback_data: 'po_prem_1' }],
+        this.backRow(lang, 'back_owner_1'),
+      ],
+    });
+  }
+  private async showStatus(
+    ctx: MyContext,
+    lang: string,
+    key: string,
+    extra: Button[][] = [],
+  ) {
+    const url = process.env.PAYOUT_CONTACT_URL;
+    await this.utils.safeEditOrReply(ctx, this.t(key, lang), {
+      inline_keyboard: [
+        ...extra,
+        ...(url ? [[{ text: this.t('contact', lang), url }]] : []),
+        [{ text: this.t('prem', lang), callback_data: 'po_prem_1' }],
+        this.backRow(lang, 'back_owner_1'),
+      ],
+    });
+  }
+  private async showMenu(ctx: MyContext, lang: string) {
+    const btn = (key: string, data: string) => [
+      { text: this.t(key, lang), callback_data: data },
+    ];
+    await this.utils.safeEditOrReply(ctx, this.t('menu', lang), {
+      inline_keyboard: [
+        btn('book', 'po_book_1'),
+        btn('prem', 'po_prem_1'),
+        btn('ref', 'po_ref_1'),
+        btn('stats', 'po_stats'),
+        this.backRow(lang, 'back_owner_1'),
+      ],
+    });
+  }
+  private t(key: string, lang: string): string {
+    return this.i18n.translate(`payout.${key}`, { lang }) as string;
+  }
+  private backRow(lang: string, callback_data: string): Button[] {
+    return [
+      {
+        text: this.i18n.translate('schedule.back', { lang }) as string,
+        callback_data,
+      },
+    ];
+  }
+  //// Payout
 
   async handleDataFilter(
     ctx: MyContext,
@@ -1860,7 +2173,6 @@ export class OwnersService {
   private isSameOwner(ctx: MyContext, ownerId: number): boolean {
     return !!ctx.actor && ctx.actor.ownerId === ownerId; // egasi va menejer
   }
-
   async searchBooking(
     ctx: MyContext,
     input: { type: string; value: string | number },
@@ -2454,7 +2766,11 @@ export class OwnersService {
         await this.replyTracked(
           ctx,
           'advertisements',
-          t(actor.isManager ? "stadions.not_found_manager" :'stadions.not_found_owner'),
+          t(
+            actor.isManager
+              ? 'stadions.not_found_manager'
+              : 'stadions.not_found_owner',
+          ),
           {
             reply_markup: {
               inline_keyboard: [
@@ -2698,7 +3014,7 @@ export class OwnersService {
       if (!cfg) throw new Error(`Noto'g'ri reklama holati: ${status}`);
 
       const owner = await this.prisma.owners.findFirst({
-        where: { id: ownerId},
+        where: { id: ownerId },
         select: { id: true },
       });
       if (!owner)
@@ -2920,10 +3236,10 @@ export class OwnersService {
     return ctx.actor;
   }
   private async requireOwner(ctx: MyContext): Promise<{ id: number }> {
-  const a = ctx.actor;
-  if (!a || a.isManager) {
-    throw new Error(`Egasi huquqi yo'q: chatID=${ctx.from?.id}`);
+    const a = ctx.actor;
+    if (!a || a.isManager) {
+      throw new Error(`Egasi huquqi yo'q: chatID=${ctx.from?.id}`);
+    }
+    return { id: a.ownerId };
   }
-  return { id: a.ownerId };
-}
 }

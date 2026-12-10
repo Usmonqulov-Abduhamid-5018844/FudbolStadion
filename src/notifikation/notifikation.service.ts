@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { NotificationType } from '@prisma/client';
 import { InjectBot } from 'nestjs-telegraf';
+import { NOTIFY_LANGS } from 'src/admin/admin.service';
 import { formatDate } from 'src/helpers/dateFormat';
 import { PrismaService } from 'src/prisma/prisma.service';
 import {
@@ -224,8 +225,15 @@ This time slot is now available for other customers to book.`,
       if (!settings[notification.type]) {
         return;
       }
-
-      const lang = session?.lang ?? 'uz';
+      const sessions = await this.prisma.sesion.findUnique({
+        where: { chat_id: chatId },
+        select: { lang: true },
+      });
+      const lang: string =
+        sessions?.lang &&
+        (NOTIFY_LANGS as readonly string[]).includes(sessions.lang)
+          ? sessions.lang
+          : 'uz';
 
       const translations = notification.translations as {
         [key: string]: {

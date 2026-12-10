@@ -137,6 +137,7 @@ export const INITIAL_SESSION: ISession = {
   ownerBrons: null,
   ownerDataFilter: null,
   advertisements: [],
+  partnerFor: null,
   linkes: [],
   kalanConfirment: [],
   owner_registor: {

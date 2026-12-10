@@ -46,7 +46,7 @@ export class PaymentService {
   ) {
     if (!chatId) return;
     try {
-      await this.bot.telegram.sendMessage(chatId, text,{parse_mode:"HTML"});
+      await this.bot.telegram.sendMessage(chatId, text, { parse_mode: 'HTML' });
     } catch (e) {
       // foydalanuvchi botni bloklagan bo'lishi mumkin: to'lovga ta'sir qilmaydi
       this.logger.warn(`To'lov xabari yuborilmadi (chat ${chatId}): ${e}`);
@@ -393,7 +393,7 @@ export class PaymentService {
     const where = {
       id,
       provider_order_id: String(data.order_id),
-      status: { not: TransactionStatus.SUCCESS },
+      status: TransactionStatus.PENDING,
     };
 
     try {
@@ -451,6 +451,8 @@ export class PaymentService {
         );
         return { success: true };
       }
+      if (tx.refunded_at) return { success: true }; // allaqachon qayd etilgan
+
       dbStatus = tx.status;
       details = tx.booking
         ? `📅 Bron: #${tx.booking.id}, ${formatDate(tx.booking.date, 'uz')}, ${tx.booking.start_time}–${tx.booking.end_time}\n💰 Bron summasi: ${formatSum(tx.booking.total_price)}`
@@ -489,6 +491,12 @@ export class PaymentService {
         "Bazadagi holat avtomatik o'zgartirilmadi. Pul qaytarilganini Paylov kabinetida tekshirib, bron/premiumni qo'lda hal qiling.",
       ].join('\n'),
     );
+    if (isBooking) {
+      await this.prisma.tranzaktion.updateMany({
+        where: { id, refunded_at: null },
+        data: { refunded_at: new Date() },
+      });
+    }
 
     return { success: true };
   }

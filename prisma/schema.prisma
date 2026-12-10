@@ -542,8 +542,8 @@ enum PayoutLegalType {
 
 enum PayoutStatus {
   NONE // ariza berilmagan (faqat naqd)
-  SUBMITTED // ega anketani to'ldirdi
-  CONTRACT_PENDING // hujjatlar Paylovga yuborildi, shartnoma kutilmoqda
-  ACTIVE // sub partner ID olingan, karta to'lovi yoqilgan
-  REJECTED // Paylov rad etdi
+  SUBMITTED // admin hujjatlarni ko'rib qabul qildi
+  CONTRACT_PENDING // hujjatlar Paylovga yuborildi
+  ACTIVE // partner ID olingan, karta to'lovi yoqilgan
+  REJECTED // rad etildi
 }

@@ -3,6 +3,7 @@ import {
   Admin_S,
   AdminStatus,
   NotificationType,
+  PayoutStatus,
   PremiumPlan,
   PremiumReason,
   Prisma,
@@ -14,7 +15,13 @@ import { formatSum } from 'src/utils/utile.service';
 import { I18nService } from 'nestjs-i18n';
 import { MyContext } from 'src/helpers/bot.sesion';
 import { PLAN_LABELS } from 'src/helpers/interface';
-import { Admin_menu, Admin_owners, Booking_limit, ErrorContext } from 'src/helpers/interface/enum';
+import {
+  Admin_menu,
+  Admin_owners,
+  Booking_limit,
+  ErrorContext,
+  PAYOUT_ICON,
+} from 'src/helpers/interface/enum';
 import { getLocation } from 'src/helpers/lokationSeorch';
 import { getPremiumReasonText } from 'src/helpers/reason';
 import { NotifikationService } from 'src/notifikation/notifikation.service';
@@ -40,6 +47,13 @@ const ADMIN_TEXT = {
     "Bronda muvaffaqiyatli to'lov bor. Bekor qilish uchun qaytarish oqimidan foydalaning",
   noAmount: "Tranzaksiyada summa yo'q, qo'lda belgilab bo'lmaydi",
   saved: 'Saqlandi',
+};
+const NEXT: Record<PayoutStatus, PayoutStatus[]> = {
+  NONE: ['SUBMITTED'],
+  SUBMITTED: ['CONTRACT_PENDING', 'REJECTED'],
+  CONTRACT_PENDING: ['ACTIVE', 'REJECTED'],
+  ACTIVE: ['REJECTED'],
+  REJECTED: ['SUBMITTED'],
 };
 
 type BookingFilterKey = 'l' | 'p' | 'a' | 'r' | 'd' | 'x' | 'n';
@@ -112,7 +126,7 @@ const TX_EMOJI: Record<string, string> = {
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const NOTIFY_LANGS = ['uz', 'ru', 'en'] as const;
+export const NOTIFY_LANGS = ['uz', 'ru', 'en'] as const;
 
 const PLAN_DAYS: Record<PremiumPlan, number> = {
   WEEK_1: 7,
@@ -395,7 +409,7 @@ export class AdminService {
     lang: string,
   ): Promise<void> {
     const t = this.tr(lang);
-    const cfg = STADIUM_LISTS[key]
+    const cfg = STADIUM_LISTS[key];
     const where = { admin_status: cfg.status as AdminStatus };
 
     const [list, total] = await Promise.all([
@@ -997,6 +1011,12 @@ export class AdminService {
                 {
                   text: t('admin.buttons.premium'),
                   callback_data: `AdminOwner_premium_${owner.id}_${currentPage}_1`,
+                },
+              ],
+              [
+                {
+                  text: "💳 Online to'lov",
+                  callback_data: `adm_po_${owner.id}`,
                 },
               ],
               ...statusButtons,
@@ -2271,6 +2291,209 @@ export class AdminService {
 
     if (result !== 'not_found') {
       await this.adminTxView(ctx, txId, 'r', 1, true, lang);
+    }
+  }
+
+  async payoutPanel(ctx: MyContext, ownerId: number) {
+    const lang = await this.utils.langs(ctx);
+    const t = this.tr(lang);
+
+    if (ctx.session.admin_step === 'payout_partner') {
+      ctx.session.admin_step = null;
+      ctx.session.ownerId = null;
+    }
+
+    const owner = await this.prisma.owners.findUniqueOrThrow({
+      where: { id: ownerId },
+      select: {
+        id: true,
+        full_name: true,
+        phone: true,
+        payout_status: true,
+        paylov_partner_id: true,
+      },
+    });
+
+    const text = t('payout.panel', {
+      name: escapeHtml(owner.full_name),
+      phone: escapeHtml(owner.phone),
+      status: `${PAYOUT_ICON[owner.payout_status]} ${t(`payout.status.${owner.payout_status}`)}`,
+      hint: t(`payout.hint.${owner.payout_status}`),
+      partner: owner.paylov_partner_id
+        ? `<code>${escapeHtml(String(owner.paylov_partner_id))}</code>`
+        : t('payout.no_partner'),
+    });
+
+    await this.utils.safeEditOrReply(ctx, text, {
+      inline_keyboard: [
+        ...NEXT[owner.payout_status].map((s) => [
+          {
+            text: t(`payout.action.${s}`),
+            callback_data:
+              s === 'REJECTED'
+                ? `adm_po_${owner.id}_ask`
+                : `adm_po_${owner.id}_${s}`,
+          },
+        ]),
+        [
+          {
+            text: t('schedule.back'),
+            callback_data: `AdminPanel_Owner_detels_${owner.id}_1`,
+          },
+        ],
+      ],
+    });
+  }
+
+  async setPayoutStatus(
+    ctx: MyContext,
+    ownerId: number,
+    status: PayoutStatus,
+    partnerId?: string,
+  ) {
+    const t = this.tr(await this.utils.langs(ctx));
+
+    if (status === 'ACTIVE' && !partnerId) {
+      ctx.session.admin_step = 'payout_partner';
+      ctx.session.ownerId = ownerId;
+      await this.utils.safeEditOrReply(
+        ctx,
+        t('payout.ask_partner', { id: ownerId }),
+      );
+      return;
+    }
+
+    const from = (Object.keys(NEXT) as PayoutStatus[]).filter((s) =>
+      NEXT[s].includes(status),
+    );
+
+    const owner = await this.prisma.$transaction(async (db) => {
+      const before = await db.owners.findUnique({
+        where: { id: ownerId },
+        select: { payout_status: true, paylov_partner_id: true, chatID: true },
+      });
+      if (!before) return null;
+
+      const res = await db.owners.updateMany({
+        where: { id: ownerId, payout_status: { in: from } },
+        data: {
+          payout_status: status,
+          ...(partnerId ? { paylov_partner_id: partnerId } : {}),
+          ...(status === 'REJECTED' ? { paylov_partner_id: null } : {}),
+        },
+      });
+      if (res.count === 0) return null;
+
+      await db.adminAudit.create({
+        data: {
+          adminChat: String(ctx.from?.id),
+          action: 'PAYOUT_STATUS',
+          entity: 'Owners',
+          entityId: String(ownerId),
+          before: {
+            payout_status: before.payout_status,
+            paylov_partner_id: before.paylov_partner_id,
+          },
+          after: {
+            payout_status: status,
+            paylov_partner_id: partnerId ?? before.paylov_partner_id,
+          },
+        },
+      });
+      return { id: ownerId, chatID: before.chatID };
+    });
+
+    if (owner) {
+      if (status !== 'NONE') await this.notifyOwnerAboutPayout(owner, status);
+      await this.toast(ctx, t('payout.saved'));
+    } else {
+      await this.toast(ctx, t('payout.changed'), true);
+    }
+    await this.payoutPanel(ctx, ownerId);
+  }
+  async payoutRejectAsk(ctx: MyContext, ownerId: number) {
+    const t = this.tr(await this.utils.langs(ctx));
+    const owner = await this.prisma.owners.findUniqueOrThrow({
+      where: { id: ownerId },
+      select: { full_name: true, payout_status: true },
+    });
+
+    if (!NEXT[owner.payout_status].includes('REJECTED')) {
+      await this.toast(ctx, t('payout.changed'), true);
+      await this.payoutPanel(ctx, ownerId);
+      return;
+    }
+
+    const text =
+      t('payout.reject_confirm', { name: escapeHtml(owner.full_name) }) +
+      (owner.payout_status === 'ACTIVE'
+        ? `\n\n${t('payout.reject_confirm_active')}`
+        : '');
+
+    await this.utils.safeEditOrReply(ctx, text, {
+      inline_keyboard: [
+        [
+          {
+            text: t('payout.reject_yes'),
+            callback_data: `adm_po_${ownerId}_REJECTED`,
+          },
+        ],
+        [{ text: t('payout.reject_no'), callback_data: `adm_po_${ownerId}` }],
+      ],
+    });
+  }
+  private async toast(ctx: MyContext, text: string, alert = false) {
+    if (ctx.callbackQuery) {
+      await ctx
+        .answerCbQuery(text, { show_alert: alert })
+        .catch(() => undefined);
+    } else {
+      await ctx.reply(text).catch(() => undefined);
+    }
+  }
+  private async notifyOwnerAboutPayout(
+    owner: { id: number; chatID: string },
+    status: PayoutStatus,
+  ): Promise<void> {
+    try {
+      const session = await this.prisma.sesion.findUnique({
+        where: { chat_id: owner.chatID },
+        select: { lang: true },
+      });
+      const lang = (NOTIFY_LANGS as readonly string[]).includes(
+        session?.lang ?? '',
+      )
+        ? session!.lang
+        : 'uz';
+
+      const translations = Object.fromEntries(
+        NOTIFY_LANGS.map((l) => [
+          l,
+          {
+            title: this.i18n.translate('payout.notify.title', { lang: l }),
+            message: this.i18n.translate(`payout.notify.${status}`, {
+              lang: l,
+            }),
+          },
+        ]),
+      );
+
+      const notification = await this.prisma.notification.create({
+        data: {
+          ownerId: owner.id,
+          type: NotificationType.PAYMENT_RECEIVED,
+          translations,
+        },
+      });
+      await this.notificationService.sendNotification(
+        owner.chatID,
+        notification.id,
+      );
+    } catch (error) {
+      this.logger.error(
+        `Payout bildirishnomasi yuborilmadi: owner=${owner.id}`,
+        error instanceof Error ? error.stack : String(error),
+      );
     }
   }
 }

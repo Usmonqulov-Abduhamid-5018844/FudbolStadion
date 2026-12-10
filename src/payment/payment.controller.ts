@@ -53,40 +53,36 @@ export class PaymentController {
         `msg=${data.order_id}:${data.payment_id}:${data.state}:${data.timestamp} ` +
         `sigLen=${data.signature?.length ?? 0}`,
     );
-    
+
     // 1) Imzo
     if (!this.paylove.verifyWebhookSignature(data)) {
       this.logger.warn(`paylov webhook: imzo noto'g'ri (${data.external_id})`);
       throw new UnauthorizedException();
     }
-    if (data.state === PaylovState.CANCELLED_BEFORE_PAYMENT) {
-      return this.paymentService.paylovFailed(data.external_id, data);
-    }
-    if (data.state === PaylovState.CANCELLED) {
-      return this.paymentService.paylovRefunded(data.external_id, data);
+    const [prefix, id] = data.external_id.split(':');
+
+    if (prefix !== 'PR' && prefix !== 'BK') {
+      this.logger.warn(
+        `paylov webhook: noma'lum external_id: ${data.external_id}`,
+      );
+      return { success: false };
     }
 
-    // 2) Faqat muvaffaqiyatli state (qiymatini hujjatdan tasdiqlang)
-    if (data.state !== PaylovState.SUCCESS) {
-      return { success: true }; // boshqa holatlar: log qilib e'tiborsiz qoldirish
-    }
+    switch (data.state) {
+      case PaylovState.SUCCESS:
+        return prefix === 'PR'
+          ? this.paymentService.paylovPremium_payments(id, data)
+          : this.paymentService.paylovBooking_payments(id, data);
 
-    // 3) Prefiks bo'yicha yo'naltirish
-    if (data.external_id.startsWith('PR:')) {
-      return this.paymentService.paylovPremium_payments(
-        data.external_id.slice(3),
-        data,
-      );
+      case PaylovState.CANCELLED_BEFORE_PAYMENT:
+        // hozirgi metod to'liq external_id kutsa, data.external_id qoldiring
+        return this.paymentService.paylovFailed(data.external_id, data);
+
+      case PaylovState.CANCELLED:
+        return this.paymentService.paylovRefunded(data.external_id, data);
+
+      default:
+        return { success: true };
     }
-    if (data.external_id.startsWith('BK:')) {
-      return this.paymentService.paylovBooking_payments(
-        data.external_id.slice(3),
-        data,
-      );
-    }
-    this.logger.warn(
-      `paylov webhook: noma'lum external_id: ${data.external_id}`,
-    );
-    return { success: false };
   }
 }

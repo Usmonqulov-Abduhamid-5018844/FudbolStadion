@@ -58,7 +58,33 @@ export class PaylovService implements OnApplicationBootstrap {
     //     this.logger.error(`WEBHOOK O'CHIRISH XATO: ${String(e)}`);
     //   }
     // }
+
+
+
+    const paymentId = process.env.FISCAL_TEST_PAYMENT_ID;
+    if (!paymentId) return;
+
+    // ilovaning ishga tushishini kutdirmaslik uchun await qilinmaydi
+    void this.run(paymentId);
   }
+
+  private async run(paymentId: string) {
+    try {
+      const res = await this.request<unknown>(
+        'GET',
+        `/fiscalization?payment_id=${encodeURIComponent(paymentId)}`,
+      );
+      this.logger.log(
+        `FISCAL TEST payment=${paymentId}: ${JSON.stringify(res)}`,
+      );
+    } catch (error) {
+      this.logger.error(
+        `FISCAL TEST xato payment=${paymentId}`,
+        error instanceof Error ? error.stack : String(error),
+      );
+    }
+  }
+
 
   private redact(v: unknown): string {
     return JSON.stringify(v, (k, val: unknown) =>
@@ -121,7 +147,7 @@ export class PaylovService implements OnApplicationBootstrap {
   }
 
   private async request<T>(
-    method: 'GET' | 'POST' |'DELETE',
+    method: 'GET' | 'POST' | 'DELETE',
     path: string,
     data?: object,
   ): Promise<T> {

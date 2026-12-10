@@ -134,6 +134,9 @@ export class UtilisService implements OnModuleInit {
     try {
       await ctx.editMessageText(text, { parse_mode, reply_markup: keyboard });
     } catch (error) {
+      if (ctx.callbackQuery) {
+        ctx.answerCbQuery().catch(() => undefined);
+      }
       const sent = await ctx.reply(text, {
         parse_mode,
         reply_markup: keyboard,

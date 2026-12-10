@@ -27,6 +27,7 @@
   "not_found_manager": "😔 Sizga biriktirilgan stadion ma'lumotlari topilmadi.\nStadion egasi bilan bog'laning.",
 
   "stadions_not_found": "❌ Afsuski, sizning joylashuvingiz atrofida 3 km radiusda stadion topilmadi. Iltimos, boshqa hududni tanlang yoki biroz kuting.",
+  "cheap_stadions_not_found": "💸 Afsuski, hozircha arzon narxdagi stadion topilmadi. Iltimos, boshqa hududni tanlab ko'ring yoki keyinroq qayta urinib ko'ring.",
 
   "menyu": {
     "location": "📌 Joylashuvni yangilash",

@@ -27,6 +27,7 @@
   "not_found_manager": "😔 No stadium data assigned to you was found.\nPlease contact the stadium owner.",
 
   "stadions_not_found": "❌ Unfortunately, no stadium was found within a 3 km radius of your location. Please try another area or wait.",
+  "cheap_stadions_not_found": "💸 Sorry, no affordable stadiums were found yet. Please choose another area or try again later.",
 
   "menyu": {
     "location": "📌 Update Location",

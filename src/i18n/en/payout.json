@@ -1,0 +1,88 @@
+{
+  "choose": "To enable online payments, choose your business type:",
+  "type": {
+    "mchj": "Legal entity (LLC)",
+    "ytt": "Sole proprietor",
+    "smz": "Self-employed"
+  },
+  "docs": {
+    "mchj": "<b>Required details</b>\n\n— Brand/merchant name\n— Certificate\n— Bank details (account, MFO)\n— OKED\n— IKPU\n— VAT (payer or not)\n— Corporate e-mail",
+    "ytt": "<b>Required details</b>\n\n— Brand/merchant name\n— Certificate\n— Bank details (account, MFO)\n— IKPU\n— VAT (payer or not)\n— Corporate e-mail",
+    "smz": "<b>Required details</b>\n\n— Brand/merchant name\n— Self-employment certificate\n— Bank card\n— Card transit account (23120...)\n— Bank TIN\n— IKPU\n— VAT (payer or not)\n— Corporate e-mail\n\nWithout a card, a 20206... account is also accepted."
+  },
+  "send_note": "Tap the button and send the documents via the message icon at the bottom of the channel. Include this ID.",
+  "send_button": "📤 Send documents",
+  "setup": "⚙️ Online payments are being set up.",
+  "menu": "💳 Online payments",
+  "book": "📅 Booking payments",
+  "prem": "⭐ Premium payments",
+  "ref": "↩️ Refunds",
+  "stats": "📊 Report",
+  "retry": "🔄 Submit again",
+  "contact": "✉️ Contact admin",
+  "empty": "No payments yet.",
+  "count": "Successful payments",
+  "total": "Total amount",
+
+  "notify": {
+    "title": "💳 Online payments",
+    "SUBMITTED": "✅ Your documents have been accepted.\n\nYour details were reviewed and moved to the next stage. We will send them to the payment provider shortly. If more documents are needed, an admin will contact you.",
+    "CONTRACT_PENDING": "📝 Your documents were sent to the payment provider.\n\nThe provider is now reviewing the request and preparing the contract. We will notify you separately once the process is complete.",
+    "ACTIVE": "🎉 Online payments are enabled!\n\nCustomers can now pay for bookings by card. You can view payments and the report in the 'Online payments' section of the bot.",
+    "REJECTED": "❌ Your request was rejected.\n\nContact the admin to find out why. After fixing the issues, you can submit the request again from the 'Online payments' section."
+  },
+
+  "panel": "💳 <b>Online payment request</b>\n\n━━━━━━━━━━━━━━━\n👤 <b>Owner:</b> {name}\n📞 <b>Phone:</b> {phone}\n━━━━━━━━━━━━━━━\n\n📌 <b>Status:</b> {status}\n🆔 <b>Partner ID:</b> {partner}\n\nℹ️ {hint}",
+  "no_partner": "not set",
+  "status": {
+    "NONE": "Not submitted",
+    "SUBMITTED": "Documents accepted",
+    "CONTRACT_PENDING": "Under review at the provider",
+    "ACTIVE": "Enabled",
+    "REJECTED": "Rejected"
+  },
+  "action": {
+    "SUBMITTED": "📥 Accept documents",
+    "CONTRACT_PENDING": "📝 Sent to provider",
+    "ACTIVE": "✅ Enable (partner ID)",
+    "REJECTED": "❌ Reject"
+  },
+  "hint": {
+    "NONE": "The owner has not sent documents yet. When they arrive in the channel and you have checked them, tap \"Accept documents\".",
+    "SUBMITTED": "Documents accepted. After sending them to the payment provider, tap \"Sent to provider\". If something is wrong, tap \"Reject\".",
+    "CONTRACT_PENDING": "Waiting for the provider's answer. When the partner ID arrives, tap \"Enable\" and enter it. If the provider declines, tap \"Reject\".",
+    "ACTIVE": "Online payments are enabled and the owner accepts card payments. You can switch it off with \"Reject\" if needed.",
+    "REJECTED": "The request was rejected. When the owner fixes the issues and sends the documents again, tap \"Accept documents\"."
+  },
+  "ask_partner": "🆔 <b>Partner ID</b>\n\nSend the partner ID issued by the payment provider.\n\n✍️ Digits only, for example: <code>12345</code>\nAfter you send it, online payments will be enabled.",
+  "partner_invalid": "❌ Invalid format.\n\nThe partner ID must contain digits only (no letters, spaces or symbols). Send it again or cancel.",
+  "cancel": "↩️ Cancel",
+  "saved": "✅ Status saved",
+  "changed": "⚠️ Another admin has already changed the status. The page was refreshed.",
+
+  "reject_confirm": "⚠️ <b>Reject this request?</b>\n\n👤 {name}\n\nThe owner will be notified that the request was rejected. The action is recorded in the audit log.",
+  "reject_confirm_active": "❗ Online payments are currently enabled. Rejecting will immediately stop card payments for this owner.",
+  "reject_yes": "✅ Yes, reject",
+  "reject_no": "↩️ No, go back",
+
+  "no_access": "⛔ This section is for stadium owners only.",
+  "not_found": "Payment not found.",
+  "list_hint": "Choose a payment to see the details:",
+  "free": "Free",
+  "tx_status": {
+    "SUCCESS": "✅ Paid",
+    "PENDING": "⏳ Pending",
+    "FAILED": "⚠️ Failed"
+  },
+  "refund_status": {
+    "PENDING": "Refund pending",
+    "SUCCEEDED": "Refunded",
+    "FAILED": "Refund failed"
+  },
+  "detail": {
+    "booking": "💳 <b>Payment details</b>\n\n📌 <b>Status:</b> {status}\n💰 <b>Amount:</b> {amount}\n{share}{refund}\n🏟 <b>Stadium:</b> {stadion}\n📅 <b>Booking:</b> {date}, {time}\n👤 <b>Customer:</b> {customerName}\n📞 <b>Phone:</b> {customerPhone}\n\n🏦 <b>Payment method:</b> {method}\n🕒 <b>Created:</b> {created}\n✅ <b>Paid:</b> {paid}\n🔎 <b>Payment ID:</b> {paymentId}",
+    "premium": "⭐ <b>Premium payment</b>\n\n📌 <b>Status:</b> {status}\n📦 <b>Plan:</b> {plan}\n⏳ <b>Duration:</b> {duration} days\n💰 <b>Amount:</b> {amount}\n🎯 <b>Reason:</b> {reason}\n🏦 <b>Method:</b> {provider}\n🕒 <b>Date:</b> {created}",
+    "share": "💵 <b>You receive:</b> {sum}\n",
+    "refund": "↩️ <b>Refund:</b> {status}\n"
+  }
+}

@@ -14,6 +14,7 @@ import {
   Pay_method,
   PaymentProvider,
   Payments,
+  PayoutStatus,
   PremiumReason,
   Prisma,
   RefundStatus,
@@ -61,9 +62,11 @@ import { formatDate } from 'src/helpers/dateFormat';
 import { NotifikationService } from 'src/notifikation/notifikation.service';
 import {
   AlertType,
+  BizType,
   Booking_limit,
   ErrorContext,
   scheduleType,
+  TxList,
 } from 'src/helpers/interface/enum';
 import { Logger } from '@nestjs/common';
 import { PaylovService } from 'src/paylov/paylov.service';
@@ -552,18 +555,24 @@ export class BotUpdate {
   ): Promise<void> {
     const { level = 'admin', context = ErrorContext.ADMIN } = options;
     const lang = await this.utils.langs(ctx);
+    const isCallback = Boolean(ctx.callbackQuery);
 
     if (!this.hasAccess(ctx, level)) {
       const key =
         level === 'super' ? 'admin.super_admin_only' : 'admin.admin_only';
-      await this.alertBox(ctx, this.tr(lang)(key));
+      if (isCallback) {
+        await this.alertBox(ctx, this.tr(lang)(key));
+        await ctx.answerCbQuery().catch(() => undefined);
+      } else {
+        await ctx.reply(this.tr(lang)(key)).catch(() => undefined);
+      }
       this.reportSecurity(ctx, `${level} huquqisiz urinish`);
-      await ctx.answerCbQuery().catch(() => undefined);
       return;
     }
 
-    const parts = this.callbackParts(ctx);
-    if (!parts.length) return;
+    // matn xabarida tugma ma'lumoti bo'lmaydi
+    const parts = isCallback ? this.callbackParts(ctx) : [];
+    if (isCallback && !parts.length) return;
 
     this.auditLog(ctx, level);
 
@@ -573,12 +582,14 @@ export class BotUpdate {
       if (error instanceof InvalidCallbackError) {
         this.logger.warn(`${error.message} | userId: ${ctx.from?.id}`);
         this.reportSecurity(ctx, error.message);
-        await this.alertBox(ctx, this.tr(lang)('error.error'));
+        if (isCallback) {
+          await this.alertBox(ctx, this.tr(lang)('error.error'));
+        }
         return;
       }
       await this.utils.errorFunction(ctx, error, context);
     } finally {
-      await ctx.answerCbQuery().catch(() => undefined);
+      if (isCallback) await ctx.answerCbQuery().catch(() => undefined);
     }
   }
 
@@ -1610,6 +1621,69 @@ export class BotUpdate {
       await ctx.answerCbQuery().catch(() => undefined);
     }
   }
+
+  /// OWNER PAYOUT
+  @Action('owner_payout')
+  async ownerPayout(@Ctx() ctx: MyContext) {
+    return this.ownerService.owner_payout(ctx);
+  }
+  @Action('payout_retry')
+  async payoutRetry(@Ctx() ctx: MyContext) {
+    return this.ownerService.retry(ctx);
+  }
+  @Action(/^payout_type_(mchj|ytt|smz)$/)
+  async payoutType(@Ctx() ctx: MyContext) {
+    const type = (ctx as any).match[1] as BizType;
+    return this.ownerService.chooseType(ctx, type);
+  }
+  @Action(/^po_(book|prem|ref)_(\d+)$/)
+  async payoutList(@Ctx() ctx: MyContext) {
+    const [, kind, page] = (ctx as any).match;
+    return this.ownerService.list(ctx, kind as TxList, Number(page));
+  }
+  @Action('po_stats')
+  async payoutStats(@Ctx() ctx: MyContext) {
+    return this.ownerService.stats(ctx);
+  }
+  @Action(/^po_v_(book|ref|prem)_([\w-]+)_(\d+)$/)
+  payoutView(@Ctx() ctx: MyContext) {
+    const [, kind, id, page] = (ctx as any).match;
+    return this.ownerService.view(ctx, kind as TxList, id, Number(page));
+  }
+  /// OWNER PAYOUT
+
+  /// ADMIN PAYOUT
+  @Action(/^adm_po_(\d+)$/)
+  adminPayout(@Ctx() ctx: MyContext) {
+    const id = Number((ctx as any).match[1]);
+    return this.runAdmin(ctx, () => this.adminPaneli.payoutPanel(ctx, id), {
+      level: 'admin',
+      context: ErrorContext.ADMIN,
+    });
+  }
+  @Action(/^adm_po_(\d+)_(SUBMITTED|CONTRACT_PENDING|ACTIVE|REJECTED)$/)
+  adminPayoutSet(@Ctx() ctx: MyContext) {
+    const [, id, status] = (ctx as any).match;
+    return this.runAdmin(
+      ctx,
+      () =>
+        this.adminPaneli.setPayoutStatus(
+          ctx,
+          Number(id),
+          status as PayoutStatus,
+        ),
+      { level: 'admin', context: ErrorContext.ADMIN },
+    );
+  }
+  @Action(/^adm_po_(\d+)_ask$/)
+  adminPayoutRejectAsk(@Ctx() ctx: MyContext) {
+    const id = Number((ctx as any).match[1]);
+    return this.runAdmin(ctx, () => this.adminPaneli.payoutRejectAsk(ctx, id), {
+      level: 'admin',
+      context: ErrorContext.ADMIN,
+    });
+  }
+  /// ADMIN PAYOUT
 
   /////////////////////////////////////// BOOKING CONFIRM /////////////////////////////////////////////////////
 
@@ -4711,7 +4785,7 @@ export class BotUpdate {
         if (!this.isSameOwner(ctx, ownerId)) return;
         console.log('Manager');
 
-        if(!(await this.requirePremium(ctx,ownerId,t))) return
+        if (!(await this.requirePremium(ctx, ownerId, t))) return;
 
         const item = (key: string, action: string): InlineKeyboardButton[] => [
           {
@@ -5137,7 +5211,7 @@ export class BotUpdate {
             await ctx.reply(t('admin.access_denied'));
             return;
           }
-          return await this.ownerService.owner_payout(ctx, lang);
+          return await this.ownerService.owner_payout(ctx);
         case t('menyu_buttons.user_stadion_booking'):
           return await this.userService.userBooking(ctx, lang);
         case t('menyu_buttons.settings'):
@@ -5248,6 +5322,38 @@ export class BotUpdate {
         return await this.handleAdminBronName(ctx, text, lang);
       if (s.admin_step === 'admin_bron_phone')
         return await this.handleAdminBronPhone(ctx, text, lang);
+
+      if (ctx.session.admin_step === 'payout_partner' && ctx.session.ownerId) {
+        const ownerId = ctx.session.ownerId;
+        const partnerId = (ctx.message as { text: string }).text.trim();
+        const lang = await this.utils.langs(ctx);
+        if (!/^\d+$/.test(partnerId)) {
+          await ctx.reply(
+            this.i18n.translate('payout.partner_invalid', { lang }),
+            {
+              reply_markup: {
+                inline_keyboard: [
+                  [
+                    {
+                      text: this.i18n.translate('schedule.back', { lang }),
+                      callback_data: `adm_po_${ownerId}`,
+                    },
+                  ],
+                ],
+              },
+            },
+          );
+          return;
+        }
+        ctx.session.admin_step = null;
+        ctx.session.ownerId = null;
+        return this.runAdmin(
+          ctx,
+          () =>
+            this.adminPaneli.setPayoutStatus(ctx, ownerId, 'ACTIVE', partnerId),
+          { level: 'admin', context: ErrorContext.ADMIN },
+        );
+      }
 
       await ctx.reply(
         t('error.else', { text: escapeHtml(text.slice(0, 100)) }),
