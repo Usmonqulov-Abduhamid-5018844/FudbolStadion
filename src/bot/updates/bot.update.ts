@@ -2053,6 +2053,9 @@ export class BotUpdate {
       if (!locked) return;
 
       try {
+        const data = await this.paylov.cancelPayment(transaction.provider_payment_id)
+        console.log(data);
+        
         await this.utils.refountadministratorSent({
           bookingId: booking.id,
           stadionName: booking.stadion.name,

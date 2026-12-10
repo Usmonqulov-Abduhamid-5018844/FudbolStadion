@@ -8,6 +8,7 @@ import {
 import { createHash, createHmac, timingSafeEqual } from 'crypto';
 import {
   normalize,
+  PaylovCancelResponse,
   PaylovCheckoutResponse,
   PaylovMethod,
 } from 'src/helpers/interface/enum';
@@ -19,78 +20,47 @@ const FALLBACK_METHODS: PaylovMethod[] = [
 const HIDDEN_METHODS = ['card', 'uzqr', 'alif'];
 
 @Injectable()
-export class PaylovService implements OnApplicationBootstrap {
+export class PaylovService {
   private readonly logger = new Logger(PaylovService.name);
 
-  async onApplicationBootstrap(): Promise<void> {
-    // if (process.env.CHECK_WEBHOOK === '1') {
-    //   try {
-    //     const res = await this.request<unknown>('GET', '/partners/me/webhooks');
-    //     this.logger.warn(`WEBHOOK RO'YXAT: ${this.redact(res)}`);
-    //   } catch (e) {
-    //     this.logger.error(`WEBHOOK RO'YXAT XATO: ${String(e)}`);
-    //   }
-    // }
+  // async onApplicationBootstrap(): Promise<void> {
+  //   // if (process.env.CHECK_WEBHOOK === '1') {
+  //   //   try {
+  //   //     const res = await this.request<unknown>('GET', '/partners/me/webhooks');
+  //   //     this.logger.warn(`WEBHOOK RO'YXAT: ${this.redact(res)}`);
+  //   //   } catch (e) {
+  //   //     this.logger.error(`WEBHOOK RO'YXAT XATO: ${String(e)}`);
+  //   //   }
+  //   // }
 
-    // if (process.env.REGISTER_WEBHOOK === '1') {
-    //   try {
-    //     const res = await this.request<unknown>(
-    //       'POST',
-    //       '/partners/me/webhooks',
-    //       {
-    //         url: 'https://stadionbronbot.uz/payment/webhook',
-    //         secret_key: this.apiSecret,
-    //       },
-    //     );
-    //     this.logger.warn(`WEBHOOK NATIJA: ${this.redact(res)}`);
-    //   } catch (e) {
-    //     this.logger.error(`WEBHOOK XATO: ${String(e)}`);
-    //   }
-    // }
-    // if (process.env.DELETE_WEBHOOK_ID) {
-    //   try {
-    //     const res = await this.request<unknown>(
-    //       'DELETE',
-    //       `/partners/me/webhooks/${encodeURIComponent(process.env.DELETE_WEBHOOK_ID)}`,
-    //     );
-    //     this.logger.warn(`WEBHOOK O'CHIRILDI: ${this.redact(res)}`);
-    //   } catch (e) {
-    //     this.logger.error(`WEBHOOK O'CHIRISH XATO: ${String(e)}`);
-    //   }
-    // }
+  //   // if (process.env.REGISTER_WEBHOOK === '1') {
+  //   //   try {
+  //   //     const res = await this.request<unknown>(
+  //   //       'POST',
+  //   //       '/partners/me/webhooks',
+  //   //       {
+  //   //         url: 'https://stadionbronbot.uz/payment/webhook',
+  //   //         secret_key: this.apiSecret,
+  //   //       },
+  //   //     );
+  //   //     this.logger.warn(`WEBHOOK NATIJA: ${this.redact(res)}`);
+  //   //   } catch (e) {
+  //   //     this.logger.error(`WEBHOOK XATO: ${String(e)}`);
+  //   //   }
+  //   // }
+  //   // if (process.env.DELETE_WEBHOOK_ID) {
+  //   //   try {
+  //   //     const res = await this.request<unknown>(
+  //   //       'DELETE',
+  //   //       `/partners/me/webhooks/${encodeURIComponent(process.env.DELETE_WEBHOOK_ID)}`,
+  //   //     );
+  //   //     this.logger.warn(`WEBHOOK O'CHIRILDI: ${this.redact(res)}`);
+  //   //   } catch (e) {
+  //   //     this.logger.error(`WEBHOOK O'CHIRISH XATO: ${String(e)}`);
+  //   //   }
+  //   // }
 
-
-
-    const paymentId = process.env.FISCAL_TEST_PAYMENT_ID;
-    if (!paymentId) return;
-
-    // ilovaning ishga tushishini kutdirmaslik uchun await qilinmaydi
-    void this.run(paymentId);
-  }
-
-  private async run(paymentId: string) {
-    try {
-      const res = await this.request<unknown>(
-        'GET',
-        `/fiscalization?payment_id=${encodeURIComponent(paymentId)}`,
-      );
-      this.logger.log(
-        `FISCAL TEST payment=${paymentId}: ${JSON.stringify(res)}`,
-      );
-    } catch (error) {
-      this.logger.error(
-        `FISCAL TEST xato payment=${paymentId}`,
-        error instanceof Error ? error.stack : String(error),
-      );
-    }
-  }
-
-
-  private redact(v: unknown): string {
-    return JSON.stringify(v, (k, val: unknown) =>
-      /secret|key|password|token/i.test(k) ? '***' : val,
-    );
-  }
+  // }
 
   private get baseUrl(): string {
     return (process.env.PAYLOV_API_URL ?? '').trim().replace(/\/+$/, '');
@@ -250,6 +220,20 @@ export class PaylovService implements OnApplicationBootstrap {
     }
 
     return res as PaylovCheckoutResponse & { checkout_url: string };
+  }
+  async cancelPayment(paymentId: string): Promise<PaylovCancelResponse> {
+    if (!paymentId || paymentId.length > 100) {
+      throw new BadRequestException("Noto'g'ri payment ID");
+    }
+
+    const res = await this.request<PaylovCancelResponse>(
+      'POST',
+      '/integrations/payment/cancel',
+      { payment_id: paymentId },
+    );
+
+    this.logger.log(`Paylov to'lovi bekor qilindi: ${paymentId}`);
+    return res;
   }
 
   /** Fiskal chek ro'yxatdan o'tkazish. items[].price TIYINDA */

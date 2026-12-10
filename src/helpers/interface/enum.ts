@@ -123,3 +123,9 @@ export const ICON: Record<string, string> = {
   FAILED: '❌',
   CANCELLED: '🚫',
 };
+
+export interface PaylovCancelResponse {
+  payment_id?: string;
+  status?: string;
+  [key: string]: unknown;
+}
