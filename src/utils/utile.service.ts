@@ -937,12 +937,12 @@ export class UtilisService implements OnModuleInit {
 
     let penalty = 0;
     let total = 0;
-    // if (noshowCount >= 2) {
-    //   penalty = (noshowCount - 1) * 20000;
-    //   total = durationHours * pricePerHour + penalty;
-    // } else {
-    // }
-    total = durationHours * pricePerHour;
+    if (noshowCount >= 2) {
+      penalty = (noshowCount - 1) * 20000;
+      total = durationHours * pricePerHour + penalty;
+    } else {
+      total = durationHours * pricePerHour;
+    }
 
     return {
       total,
@@ -1124,7 +1124,7 @@ export class UtilisService implements OnModuleInit {
     ].filter(Boolean);
 
     const details = [
-      "<i>Paylov kabineti orqali, to'liq summa</i>",
+      "<i>Paylov API orqali avtomatik, to'liq summa</i>",
       '',
       `📅 <b>Bron #${p.bookingId}</b>${p.stadionName ? ` · ${escapeHtml(p.stadionName)}` : ''}`,
       `🗓 ${formatDate(p.date, 'uz')}`,
@@ -1135,22 +1135,26 @@ export class UtilisService implements OnModuleInit {
       '👤 <b>Mijoz</b>',
       ...(userLines.length ? userLines : ["• noma'lum"]),
       '',
-      '🔎 <b>Kabinetda qidirish uchun</b>',
+      '🔎 <b>Kabinetda tekshirish uchun</b>',
       `<blockquote>Payment: <code>${escapeHtml(p.paymentId)}</code>\nOrder: <code>${escapeHtml(p.orderId ?? '-')}</code>\nTranzaksiya: <code>${escapeHtml(p.transactionId)}</code>${
         p.paidAt ? `\nTo'langan: ${formatDateTime(p.paidAt, 'uz')}` : ''
       }</blockquote>`,
       '',
-      "👉 <i>Paylov kabinetida shu to'lovni topib, to'liq qaytaring.</i>",
+      "ℹ️ <i>Bron REFUND_PENDING holatiga o'tdi. Paylov tasdiqlagach (webhook) avtomatik REFUNDED bo'ladi. Qo'lda amal kerak emas.</i>",
+      "⚠️ <i>Agar bron uzoq vaqt REFUND_PENDING bo'lib qolsa, Paylov kabinetida shu to'lov holatini tekshiring.</i>",
     ].join('\n');
 
     const sent = await this.alert.notify(
-      `<b>Qaytarish kerak</b> · Bron #${p.bookingId}`,
+      `<b>Qaytarish so'rovi yuborildi</b> · Bron #${p.bookingId}`,
       details,
       AlertType.REFUND,
       { parseMode: 'HTML' },
     );
-    if (!sent)
-      await this.notifyAdmins(`💸 <b>Qaytarish kerak</b>\n\n${details}`);
+    if (!sent) {
+      await this.notifyAdmins(
+        `💸 <b>Qaytarish so'rovi yuborildi</b>\n\n${details}`,
+      );
+    }
   }
 
   todayLocal(): Date {

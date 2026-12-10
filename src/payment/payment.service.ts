@@ -5,6 +5,7 @@ import {
   PaymentProvider,
   PremiumReason,
   Prisma,
+  RefundStatus,
   TransactionStatus,
 } from '@prisma/client';
 import { PaylovWebhookDto } from './dto/create-paylov.dto';
@@ -437,65 +438,135 @@ export class PaymentService {
     const id = externalId.slice(3);
     if (!this.isUuid(id)) return { success: false };
 
-    let details: string;
-    let dbStatus: string;
+    return isBooking
+      ? this.refundBooking(id, externalId, data)
+      : this.refundPremium(id, externalId, data);
+  }
+  private async refundBooking(
+    id: string,
+    externalId: string,
+    data: PaylovWebhookDto,
+  ): Promise<{ success: boolean }> {
+    const tx = await this.prisma.tranzaktion.findUnique({
+      where: { id },
+      include: { booking: true },
+    });
 
-    if (isBooking) {
-      const tx = await this.prisma.tranzaktion.findUnique({
-        where: { id },
-        include: { booking: true },
-      });
-      if (!tx || tx.provider_order_id !== String(data.order_id)) {
-        this.logger.warn(
-          `paylov: refund webhook mos kelmadi (${externalId}, order=${data.order_id})`,
-        );
-        return { success: true };
-      }
-      if (tx.refunded_at) return { success: true }; // allaqachon qayd etilgan
-
-      dbStatus = tx.status;
-      details = tx.booking
-        ? `📅 Bron: #${tx.booking.id}, ${formatDate(tx.booking.date, 'uz')}, ${tx.booking.start_time}–${tx.booking.end_time}\n💰 Bron summasi: ${formatSum(tx.booking.total_price)}`
-        : '📅 Bron topilmadi';
-    } else {
-      const tx = await this.prisma.premiumTransaction.findUnique({
-        where: { id },
-      });
-      if (!tx || tx.provider_order_id !== String(data.order_id)) {
-        this.logger.warn(
-          `paylov: refund webhook mos kelmadi (${externalId}, order=${data.order_id})`,
-        );
-        return { success: true };
-      }
-      dbStatus = tx.status;
-      details = `⭐ Premium: owner #${tx.owner_id}, ${tx.plan}, ${tx.duration} kun\n💰 Summa: ${formatSum(tx.amount)}`;
+    if (!tx || tx.provider_order_id !== String(data.order_id)) {
+      this.logger.warn(
+        `paylov: refund webhook mos kelmadi (${externalId}, order=${data.order_id})`,
+      );
+      return { success: true };
     }
 
-    this.logger.error(
-      `PAYLOV QAYTARISH: ${externalId}, order=${data.order_id}, payment=${data.payment_id}, amount=${data.amount}, status=${dbStatus}`,
+    // Tez yo'l: allaqachon qayd etilgan
+    if (tx.refunded_at) return { success: true };
+
+    const refundedSum = tx.amount ?? tx.booking.total_price;
+    const prevBookingStatus = tx.booking.status;
+
+    const claimed = await this.prisma.$transaction(async (db) => {
+      // Atomik band qilish: webhook retry bo'lsa faqat bittasi count=1 oladi
+      const { count } = await db.tranzaktion.updateMany({
+        where: { id, refunded_at: null },
+        data: {
+          refund_status: RefundStatus.SUCCEEDED,
+          refunded_sum: refundedSum,
+          refunded_at: new Date(),
+        },
+      });
+      if (count === 0) return false;
+
+      // Faqat PAID yoki REFUND_PENDING bo'lsa o'zgartiramiz.
+      // COMPLETED / NOSHOW / CANCELED bronlarga tegmaymiz.
+      const b = await db.booking.updateMany({
+        where: {
+          id: tx.booking_id,
+          status: { in: ['PAID', 'REFUND_PENDING'] },
+        },
+        data: { status: 'REFUNDED' },
+      });
+
+      if (b.count === 0) {
+        this.logger.warn(
+          `Refund: bron #${tx.booking_id} holati ${prevBookingStatus}, avtomatik o'zgarmadi`,
+        );
+      }
+      return true;
+    });
+
+    if (!claimed) return { success: true };
+
+    this.logger.log(
+      `PAYLOV QAYTARISH: ${externalId}, order=${data.order_id}, payment=${data.payment_id}, amount=${data.amount}, booking=${prevBookingStatus}`,
     );
 
-    await this.utils.notifyAdmins(
-      [
-        "⚠️ <b>Paylov: to'lov qaytarildi / bekor qilindi</b>",
-        '',
-        `Turi: ${isBooking ? 'Bron' : 'Premium'}`,
-        `Tranzaksiya: <code>${id}</code>`,
-        details,
-        '',
-        `Paylov summasi: ${escapeHtml(data.amount)}`,
-        `Order: ${data.order_id}, payment: ${data.payment_id}`,
-        `Usul: ${escapeHtml(data.provider)}`,
-        `Bazadagi holat: ${dbStatus}`,
-        '',
-        "Bazadagi holat avtomatik o'zgartirilmadi. Pul qaytarilganini Paylov kabinetida tekshirib, bron/premiumni qo'lda hal qiling.",
-      ].join('\n'),
+    // Xabar xato bersa webhook yiqilmasin: DB allaqachon yangilangan
+    try {
+      await this.utils.notifyAdmins(
+        [
+          "ℹ️ <b>Paylov: to'lov qaytarildi</b>",
+          '',
+          'Turi: Bron',
+          `Tranzaksiya: <code>${id}</code>`,
+          `📅 Bron: #${tx.booking.id}, ${formatDate(tx.booking.date, 'uz')}, ${tx.booking.start_time}–${tx.booking.end_time}`,
+          `💰 Bron summasi: ${formatSum(tx.booking.total_price)}`,
+          '',
+          `Paylov summasi: ${escapeHtml(String(data.amount))}`,
+          `Order: ${data.order_id}, payment: ${data.payment_id}`,
+          `Usul: ${escapeHtml(String(data.provider))}`,
+          `Bron holati (oldin): ${prevBookingStatus}`,
+          '',
+          prevBookingStatus === 'PAID' || prevBookingStatus === 'REFUND_PENDING'
+            ? '✅ Bron REFUNDED, tranzaksiya refund_status REFUNDED qilindi.'
+            : `⚠️ Bron ${prevBookingStatus} holatida edi, avtomatik o'zgartirilmadi. Qo'lda tekshiring.`,
+        ].join('\n'),
+      );
+    } catch (e) {
+      this.logger.error(`Admin xabari yuborilmadi (${externalId}): ${e}`);
+    }
+
+    return { success: true };
+  }
+  private async refundPremium(
+    id: string,
+    externalId: string,
+    data: PaylovWebhookDto,
+  ): Promise<{ success: boolean }> {
+    const tx = await this.prisma.premiumTransaction.findUnique({
+      where: { id },
+    });
+
+    if (!tx || tx.provider_order_id !== String(data.order_id)) {
+      this.logger.warn(
+        `paylov: refund webhook mos kelmadi (${externalId}, order=${data.order_id})`,
+      );
+      return { success: true };
+    }
+
+    this.logger.warn(
+      `PAYLOV QAYTARISH (premium): ${externalId}, order=${data.order_id}, payment=${data.payment_id}, amount=${data.amount}, status=${tx.status}`,
     );
-    if (isBooking) {
-      await this.prisma.tranzaktion.updateMany({
-        where: { id, refunded_at: null },
-        data: { refunded_at: new Date() },
-      });
+
+    try {
+      await this.utils.notifyAdmins(
+        [
+          "⚠️ <b>Paylov: premium to'lovi qaytarildi / bekor qilindi</b>",
+          '',
+          `Tranzaksiya: <code>${id}</code>`,
+          `⭐ Premium: owner #${tx.owner_id}, ${tx.plan}, ${tx.duration} kun`,
+          `💰 Summa: ${formatSum(tx.amount)}`,
+          '',
+          `Paylov summasi: ${escapeHtml(String(data.amount))}`,
+          `Order: ${data.order_id}, payment: ${data.payment_id}`,
+          `Usul: ${escapeHtml(String(data.provider))}`,
+          `Bazadagi holat: ${tx.status}`,
+          '',
+          "Bazadagi holat avtomatik o'zgartirilmadi. Premiumni qo'lda hal qiling.",
+        ].join('\n'),
+      );
+    } catch (e) {
+      this.logger.error(`Admin xabari yuborilmadi (${externalId}): ${e}`);
     }
 
     return { success: true };

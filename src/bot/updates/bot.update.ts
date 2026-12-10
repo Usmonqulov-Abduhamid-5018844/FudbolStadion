@@ -2012,6 +2012,7 @@ export class BotUpdate {
       },
     );
   }
+
   private async cancelBooking(
     ctx: MyContext,
     bookingId: number,
@@ -2038,10 +2039,11 @@ export class BotUpdate {
         );
       }
 
+      // 1) PAID -> REFUND_PENDING (atomik, parallel bosishdan himoya)
       const locked = await this.prisma.$transaction(async (tx) => {
         const res = await tx.booking.updateMany({
           where: { id: booking.id, status: 'PAID' },
-          data: { status: 'REFUNDED' },
+          data: { status: 'REFUND_PENDING' },
         });
         if (res.count === 0) return false;
         await tx.tranzaktion.update({
@@ -2052,10 +2054,60 @@ export class BotUpdate {
       });
       if (!locked) return;
 
+      // 2) Paylov'ga bekor qilish so'rovi
       try {
-        const data = await this.paylov.cancelPayment(transaction.provider_payment_id)
-        console.log(data);
-        
+        const result = await this.paylov.cancelPayment(
+          transaction.provider_payment_id,
+        );
+        if (result.success === false) {
+          throw new Error(
+            `Paylov rad etdi: ${result.error_note ?? result.status ?? 'noma’lum'}`,
+          );
+        }
+      } catch (error) {
+        // Orqaga qaytaramiz: webhook allaqachon REFUNDED qilgan bo'lsa, tegmaydi
+        try {
+          await this.prisma.$transaction(async (tx) => {
+            await tx.booking.updateMany({
+              where: { id: booking.id, status: 'REFUND_PENDING' },
+              data: { status: 'PAID' },
+            });
+            await tx.tranzaktion.updateMany({
+              where: { id: transaction.id, refunded_at: null },
+              data: { refund_status: null },
+            });
+          });
+        } catch (rollbackError) {
+          this.logger.error(
+            `Refund rollback xatosi (#${booking.id}): ${rollbackError}`,
+          );
+        }
+
+        await this.alert.notify(
+          `Qaytarish amalga oshmadi · Bron #${booking.id}`,
+          [
+            error instanceof Error ? error.message : String(error),
+            `Payment: ${transaction.provider_payment_id}`,
+            `Order: ${transaction.provider_order_id ?? '-'}`,
+            `Tranzaksiya: ${transaction.id}`,
+          ].join('\n'),
+          AlertType.REFUND,
+        );
+
+        const failed = await ctx.reply(t('booking.refund_failed'), {
+          reply_markup: {
+            inline_keyboard: [
+              [{ text: t('schedule.back'), callback_data: 'back_user_5' }],
+            ],
+          },
+        });
+        ctx.session.bookingBrones ??= [];
+        ctx.session.bookingBrones.push(failed.message_id);
+        return; // "bekor qilindi" xabari va owner notifikatsiyasi ketmasin
+      }
+
+      // 3) Adminga xabar: xato bo'lsa jarayonni buzmaydi
+      try {
         await this.utils.refountadministratorSent({
           bookingId: booking.id,
           stadionName: booking.stadion.name,
@@ -2092,6 +2144,7 @@ export class BotUpdate {
       if (updated.count === 0) return;
     }
 
+    // Owner'ga bekor qilingani haqida xabar
     if (booking.status === 'CONFIRMED' || booking.status === 'PAID') {
       const settings: NotificationSettings_type = {
         ...DefaultNotificationSettings,
@@ -2133,6 +2186,7 @@ export class BotUpdate {
     ctx.session.bookingBrones ??= [];
     ctx.session.bookingBrones.push(sent.message_id);
   }
+
   private async switchToCard(
     ctx: MyContext,
     bookingId: number,

@@ -243,7 +243,7 @@ export enum Premium_price {
 
 export const PREMIUM_PLANS = {
   MONTH_1: {
-    price: 1000,
+    price: 49000,
     discount: null,
   },
   MONTH_3: {
