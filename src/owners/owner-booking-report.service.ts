@@ -184,7 +184,7 @@ export class Owner_booking_ReportService {
     };
   }
 
-  /** week: kunlar, month: 7 kunlik bo'laklar, year: oylar. */
+  /** week: kunlar, month: 7 kunlik bo'laklar, year: oylar */
   private bucketize(
     range: ReportRange,
     rows: { ms: number; count: number }[],
