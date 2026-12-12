@@ -1,4 +1,10 @@
-import { forwardRef, Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import {
+  forwardRef,
+  Inject,
+  Injectable,
+  Logger,
+  OnModuleInit,
+} from '@nestjs/common';
 import {
   AdvertisementStatus,
   Payments,
@@ -16,6 +22,7 @@ import { statusMap } from 'src/helpers/bookingStatus';
 import { MyContext } from 'src/helpers/bot.sesion';
 import { formatDate, formatDateTime } from 'src/helpers/dateFormat';
 import { IBooking, PLAN_LABELS, Premium_price } from 'src/helpers/interface';
+import { subDays, startOfDay, endOfDay } from 'date-fns';
 import {
   BizType,
   Booking_limit,
@@ -43,9 +50,29 @@ import {
   isOwnerActor,
   stadionScope,
 } from 'src/common/actor/actor';
+// Statuslar bir joyda, keyin o'zgartirish oson bo'lishi uchun
+const ACTIVE_STATUSES = ['CONFIRMED', 'PAID', 'PENDING'] as const;
+const CANCELLED_STATUSES = ['CANCELED', 'NOSHOW', 'REFUNDED'] as const;
+const CHART_STATUSES = ['PENDING', 'CONFIRMED', 'PAID', 'COMPLETED'] as const;
+
+export const MIN_COMPLETED_FOR_STATS = 10;
+
+export interface OwnerBookingStats {
+  stadionCount: number;
+  totalCount: number;
+  activeBookings: number;
+  endedBookings: number;
+  cancelBookings: number;
+  revenue: number;
+  growth: Awaited<ReturnType<UtilisService['growthBooking']>>;
+  chart: string;
+}
+
+export type OwnerBookingStatsResult =
+  | { enough: false; completedCount: number }
+  | { enough: true; stats: OwnerBookingStats };
 
 type Button = { text: string; callback_data: string };
-
 
 const STADION_LIMITS = { maxCount: 100, side: 300, price: 1_500_000 } as const;
 const STADION_NAME_REGEX = /^[\p{L}\p{N}\s'’‘ʻʼ.-]{2,50}$/u;
@@ -114,7 +141,6 @@ export class OwnersService {
     @Inject(forwardRef(() => BotService))
     private readonly botService: BotService,
   ) {}
-
 
   private tr(lang: string) {
     return (key: string, args?: Record<string, unknown>): string =>
@@ -1747,33 +1773,6 @@ export class OwnersService {
     }
   }
 
-  async stats(ctx: MyContext) {
-    try {
-      const lang = await this.utils.langs(ctx);
-      const owner = await this.guard(ctx, lang);
-      if (!owner) return;
-      if (owner.payout_status !== PayoutStatus.ACTIVE)
-        return await this.owner_payout(ctx);
-
-      const txs = await this.prisma.tranzaktion.findMany({
-        where: {
-          status: TransactionStatus.SUCCESS,
-          refunded_at: null,
-          booking: { stadion: { owner_id: owner.id } },
-        },
-        select: { booking: { select: { total_price: true } } },
-      });
-      const total = txs.reduce((s, x) => s + Number(x.booking.total_price), 0);
-
-      await this.utils.safeEditOrReply(
-        ctx,
-        `<b>${this.t('stats', lang)}</b>\n\n${this.t('count', lang)}: ${txs.length}\n${this.t('total', lang)}: ${formatSum(total)}`,
-        { inline_keyboard: [this.backRow(lang, 'owner_payout')] },
-      );
-    } catch (error) {
-      await this.utils.errorFunction(ctx, error, ErrorContext.OWNER);
-    }
-  }
   async list(ctx: MyContext, kind: TxList, page: number) {
     try {
       const lang = await this.utils.langs(ctx);
@@ -1872,19 +1871,32 @@ export class OwnersService {
   async view(ctx: MyContext, kind: TxList, id: string, page: number) {
     try {
       const lang = await this.utils.langs(ctx);
-      const owner = await this.guard(ctx, lang);
+      const owner = await this.guard(ctx, lang, false);
       if (!owner) return;
       const back = [this.backRow(lang, `po_${kind}_${page}`)];
-      const notFound = () =>
-        this.utils.safeEditOrReply(ctx, this.t('not_found', lang), {
-          inline_keyboard: back,
-        });
+      const notFound = async () => {
+        await ctx
+          .answerCbQuery(
+            this.t('not_found', lang).replace('{id}', id.slice(0, 8)),
+            {
+              show_alert: true,
+            },
+          )
+          .catch(() => undefined);
+        return await this.list(ctx, kind, page);
+      };
 
       if (kind === 'prem') {
         const tx = await this.prisma.premiumTransaction.findFirst({
           where: { id, owner_id: owner.id },
         });
         if (!tx) return await notFound();
+        await ctx.answerCbQuery().catch(() => undefined);
+
+        const methodName = (gateway?: string | null) =>
+          gateway
+            ? gateway.charAt(0).toUpperCase() + gateway.slice(1).toLowerCase()
+            : '—';
 
         await this.utils.safeEditOrReply(
           ctx,
@@ -1898,7 +1910,7 @@ export class OwnersService {
                 ? formatSum(tx.amount)
                 : this.t('free', lang),
               reason: getPremiumReasonText(tx.reason, this.i18n, lang),
-              provider: tx.gateway_method ?? '—',
+              provider: methodName(tx.gateway_method),
               created: formatDateTime(tx.createdAt, lang),
             },
           }) as string,
@@ -1917,6 +1929,7 @@ export class OwnersService {
         },
       });
       if (!tx) return await notFound();
+      await ctx.answerCbQuery().catch(() => undefined);
 
       const share =
         tx.owner_amount != null
@@ -1952,7 +1965,7 @@ export class OwnersService {
             time: `${tx.booking.start_time}–${tx.booking.end_time}`,
             customerName: escapeHtml(tx.user.full_name),
             customerPhone: escapeHtml(tx.user.phone),
-            method:`${tx.gateway_method}`||'—',
+            method: `${tx.gateway_method}` || '—',
             created: formatDateTime(tx.createdAt, lang),
             paid: tx.paid_at ? formatDateTime(tx.paid_at, lang) : '—',
             paymentId: tx.provider_payment_id
@@ -1970,7 +1983,7 @@ export class OwnersService {
     const text = this.t(`${group}.${value}`, lang);
     return text.startsWith('payout.') ? value : text;
   }
-  private async guard(ctx: MyContext, lang: string) {
+  private async guard(ctx: MyContext, lang: string, answer = true) {
     const owner = await this.prisma.owners.findFirst({
       where: { chatID: String(ctx.from!.id) },
       select: {
@@ -1982,7 +1995,7 @@ export class OwnersService {
     });
     const allowed = owner?.status === 'ACTIVE';
 
-    if (ctx.callbackQuery) {
+    if (ctx.callbackQuery && (answer || !allowed)) {
       await ctx
         .answerCbQuery(allowed ? undefined : this.t('no_access', lang), {
           show_alert: !allowed,
@@ -3242,4 +3255,5 @@ export class OwnersService {
     }
     return { id: a.ownerId };
   }
+
 }

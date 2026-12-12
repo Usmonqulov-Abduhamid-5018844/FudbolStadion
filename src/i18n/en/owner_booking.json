@@ -107,6 +107,63 @@
 
   "no_results": "❌ No bookings found\n\n🔍 Please check and enter a correct name, phone number, or booking ID",
 
-  "search_empty_input": "⚠️ No input provided. Please enter a name, phone number, or booking ID"
+  "search_empty_input": "⚠️ No input provided. Please enter a name, phone number, or booking ID",
 
+  "report": {
+    "period": {
+      "today": "Today",
+      "week": "7 days",
+      "month": "30 days",
+      "year": "12 months"
+    },
+    "no_data": "No data for this period.",
+    "btn_excel": "📥 Download Excel",
+    "message": "📊 Report: {period}\n📅 {from} — {to}\n\n📌 Overview\n🗂 Total bookings: {total}\n✅ Completed: {completed}\n⏳ Active: {active}\n❌ Cancelled/rejected: {cancelled} ({cancelRate}%)\n\n💰 Finance\nRevenue: {revenue}\nExpected revenue: {pendingRevenue}\nAverage check: {avgCheck}\n\n📈 Vs previous period\nCompleted bookings: {growthBookings}\nRevenue: {growthRevenue}\n\n🏟 Stadiums\n{stadions}\n\n🕒 Busiest time slots\n{slots}\n\n👥 Customers\nUnique: {unique} | Returning: {repeat}\n{topCustomers}\n\n📆 Dynamics\n{chart}",
+    "status": {
+      "PENDING": "Pending",
+      "CONFIRMED": "Confirmed",
+      "PAID": "Paid",
+      "COMPLETED": "Completed",
+      "CANCELED": "Cancelled",
+      "NOSHOW": "No-show",
+      "REFUNDED": "Refunded"
+    },
+    "xls": {
+      "title": "Bookings report",
+      "period": "Period",
+      "generated": "Generated",
+      "sheetSummary": "Summary",
+      "sheetBookings": "Bookings",
+      "sMetrics": "Key metrics",
+      "sStatus": "By status",
+      "sStadium": "By stadium",
+      "sDay": "By day",
+      "sSlots": "Busiest time slots",
+      "sCustomers": "Most active customers",
+      "metric": "Metric",
+      "value": "Value",
+      "total": "Total",
+      "count": "Bookings",
+      "amount": "Amount",
+      "share": "Share",
+      "mTotal": "Total bookings",
+      "mCompleted": "Completed",
+      "mActive": "Active (pending)",
+      "mCancelled": "Cancelled/rejected/no-show",
+      "mCancelRate": "Cancellation rate",
+      "mRevenue": "Revenue (completed)",
+      "mExpected": "Expected revenue",
+      "mAvg": "Average check",
+      "no": "№",
+      "date": "Date",
+      "time": "Time",
+      "stadium": "Stadium",
+      "customer": "Customer",
+      "phone": "Phone",
+      "status": "Status",
+      "price": "Price",
+      "created": "Created",
+      "noPhone": "Not provided"
+    }
+  }
 }

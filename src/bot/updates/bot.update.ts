@@ -79,6 +79,13 @@ import {
   isOwnerActor,
   stadionScope,
 } from '../../common/actor/actor';
+import { OwnerReportService } from 'src/owners/owner-report.service';
+import {
+  OwnerReport,
+  REPORT_PERIODS,
+  ReportPeriod,
+} from 'src/owners/owner-report.types';
+import { Owner_booking_ReportService } from 'src/owners/owner-booking-report.service';
 class InvalidCallbackError extends Error {
   constructor(message: string) {
     super(message);
@@ -132,6 +139,8 @@ export class BotUpdate {
     private readonly notifikationService: NotifikationService,
     private readonly paylov: PaylovService,
     private readonly alert: AlertService,
+    private readonly reportService: OwnerReportService,
+    private readonly report: Owner_booking_ReportService,
   ) {}
 
   private readonly STATUS_FILTERS: Booking_status[] = [
@@ -1431,104 +1440,165 @@ export class BotUpdate {
   ////////////////////⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️////////////////////////////////
 
   @Action(/^BookingOwner_statistica_(\w+)_(\d+)$/)
-  async statistica(@Ctx() ctx: MyContext) {
+  async statistica(@Ctx() ctx: MyContext): Promise<void> {
+    try {
+      const lang = await this.utils.langs(ctx);
+      const [, action, rawOwnerId] = ctx.match as RegExpMatchArray;
+      const ownerId = Number(rawOwnerId);
+
+      if (action !== 'stats') {
+        await ctx.answerCbQuery().catch(() => undefined);
+        return;
+      }
+      if (!(await this.isOwnerOf(ctx, ownerId))) {
+        await this.deny(ctx, lang);
+        return;
+      }
+      await ctx.answerCbQuery().catch(() => undefined);
+      await this.showReport(ctx, ownerId, 'week', lang);
+    } catch (error) {
+      await ctx.answerCbQuery().catch(() => undefined);
+      await this.utils.errorFunction(ctx, error, ErrorContext.OWNER);
+    }
+  }
+  @Action(/^ownStat_(view|xls)_(today|week|month|year)_(\d+)$/)
+  async onReport(@Ctx() ctx: MyContext): Promise<void> {
     try {
       const lang = await this.utils.langs(ctx);
       const t = this.tr(lang);
-      const match = ctx.match as RegExpMatchArray;
-      const action = match[1];
-      const ownerId = Number(match[2]);
+      const [, mode, period, rawOwnerId] = ctx.match as RegExpMatchArray;
+      const ownerId = Number(rawOwnerId);
 
       if (!(await this.isOwnerOf(ctx, ownerId))) {
         await this.deny(ctx, lang);
         return;
       }
-      if (action !== 'stats') return;
 
-      const completedCount = await this.prisma.booking.count({
-        where: { stadion: { owner_id: ownerId }, status: 'COMPLETED' },
-      });
-      if (completedCount < 10) {
-        await this.alertBox(ctx, t('owner_booking.stats_not_enough_data'));
+      if (mode === 'view') {
+        await ctx.answerCbQuery().catch(() => undefined);
+        await this.showReport(ctx, ownerId, period as ReportPeriod, lang);
+        return;
+      }
+
+      const rows = await this.report.loadRows(ownerId, period as ReportPeriod);
+
+      if (rows.length === 0) {
+        await this.alertBox(ctx, t('owner_booking.report.no_data'));
         return;
       }
       await ctx.answerCbQuery(t('loading.loading')).catch(() => undefined);
-
-      const base = this.utils.todayLocal();
-      const ownerWhere: Prisma.BookingWhereInput = {
-        stadion: { owner_id: ownerId },
-      };
-
-      const [
-        stadionCount,
-        activeBookings,
-        endedBookings,
-        cancelBookings,
-        revenue,
-        bookingsLast7Days,
-        totalCount,
-      ] = await Promise.all([
-        this.prisma.stadion.count({ where: { owner_id: ownerId } }),
-        this.prisma.booking.count({
-          where: {
-            ...ownerWhere,
-            status: { in: ['CONFIRMED', 'PAID', 'PENDING'] },
-          },
-        }),
-        this.prisma.booking.count({
-          where: { ...ownerWhere, status: 'COMPLETED' },
-        }),
-        this.prisma.booking.count({
-          where: {
-            ...ownerWhere,
-            status: { in: ['CANCELED', 'NOSHOW', 'REFUNDED'] },
-          },
-        }),
-        this.prisma.booking.aggregate({
-          where: { ...ownerWhere, status: 'COMPLETED' },
-          _sum: { total_price: true },
-        }),
-        this.prisma.booking.findMany({
-          where: {
-            ...ownerWhere,
-            status: { in: ['PENDING', 'CONFIRMED', 'PAID', 'COMPLETED'] },
-            date: { gte: subDays(base, 6), lte: base },
-          },
-          select: { date: true },
-        }),
-        this.prisma.booking.count({ where: ownerWhere }),
-      ]);
-
-      const growth = await this.utils.growthBooking(ctx, ownerId, lang);
-      const chartData = this.utils.groupByDay(bookingsLast7Days, lang);
-      const chart = this.utils.progressChart(
-        this.utils.fillLast7Days(chartData, lang),
-        lang,
+      const { buffer, filename } = await this.report.buildExcel(
+        rows,
+        period as ReportPeriod,
+        t,
       );
-
-      await this.utils.safeEditOrReply(
-        ctx,
-        t('owner_booking.owner_stats.message', {
-          stadionCount,
-          totalCount,
-          activeBookings,
-          endedBookings,
-          cancelBookings,
-          revenue: formatSum(revenue._sum.total_price ?? 0),
-          growth,
-          chart,
-        }),
-        {
-          inline_keyboard: [
-            [{ text: t('schedule.back'), callback_data: 'back_owner_8' }],
-          ],
-        },
+      await ctx.replyWithDocument(
+        { source: buffer, filename },
+        { caption: t('owner_booking.report.period.' + period) },
       );
     } catch (error) {
-      await this.utils.errorFunction(ctx, error, ErrorContext.OWNER);
-    } finally {
       await ctx.answerCbQuery().catch(() => undefined);
+      await this.utils.errorFunction(ctx, error, ErrorContext.OWNER);
     }
+  }
+  @Action('ownStat_noop')
+  async onNoop(@Ctx() ctx: MyContext): Promise<void> {
+    await ctx.answerCbQuery().catch(() => undefined);
+  }
+  private async showReport(
+    ctx: MyContext,
+    ownerId: number,
+    period: ReportPeriod,
+    lang: string,
+  ): Promise<void> {
+    const t = this.tr(lang);
+    const report = await this.report.getReport(ownerId, period);
+
+    const text =
+      report.totals.total === 0
+        ? `${t('owner_booking.report.period.' + period)}\n\n${t('owner_booking.report.no_data')}`
+        : this.formatReport(report, lang);
+
+    const periodRow = REPORT_PERIODS.map((p) => ({
+      text: (p === period ? '• ' : '') + t('owner_booking.report.period.' + p),
+      callback_data:
+        p === period ? 'ownStat_noop' : `ownStat_view_${p}_${ownerId}`,
+    }));
+
+    const hasData = report.totals.total > 0;
+    await this.utils.safeEditOrReply(ctx, text, {
+      inline_keyboard: [
+        periodRow,
+        ...(hasData
+          ? [
+              [
+                {
+                  text: t('owner_booking.report.btn_excel'),
+                  callback_data: `ownStat_xls_${period}_${ownerId}`,
+                },
+              ],
+            ]
+          : []),
+        [{ text: t('schedule.back'), callback_data: 'back_owner_8' }],
+      ],
+    });
+  }
+  private formatReport(r: OwnerReport, lang: string): string {
+    const t = this.tr(lang);
+    const unit = t('owner_booking.unit_count');
+    const none = '—';
+    const d = (x: Date): string =>
+      `${String(x.getUTCDate()).padStart(2, '0')}.${String(x.getUTCMonth() + 1).padStart(2, '0')}.${x.getUTCFullYear()}`;
+    const g = (v: number | null): string =>
+      v === null
+        ? '—'
+        : `${v > 0 ? '📈 +' : v < 0 ? '📉 ' : '➖ '}${v.toFixed(1)}%`;
+
+    const stadions =
+      r.stadions
+        .slice(0, 10)
+        .map(
+          (s, i) =>
+            `${i + 1}. ${s.name}: ${s.count} ${unit} · ${formatSum(s.revenue)}`,
+        )
+        .join('\n') || none;
+
+    const slots =
+      r.topSlots
+        .map((s, i) => `${i + 1}. ${s.time} — ${s.count} ${unit}`)
+        .join('\n') || none;
+
+    const topCustomers = r.customers.top
+      .map(
+        (c) =>
+          `• ${c.name ?? none}${c.phone ? ` (${c.phone})` : ''} — ${c.count} ${unit}`,
+      )
+      .join('\n');
+
+    const text = t('owner_booking.report.message', {
+      period: t('owner_booking.report.period.' + r.range.period),
+      from: d(r.range.from),
+      to: d(new Date(r.range.to.getTime() - 86_400_000)),
+      total: r.totals.total,
+      completed: r.totals.completed,
+      active: r.totals.active,
+      cancelled: r.totals.cancelled,
+      cancelRate: r.totals.cancelRate,
+      revenue: formatSum(r.totals.revenue),
+      pendingRevenue: formatSum(r.totals.pendingRevenue),
+      avgCheck: formatSum(r.totals.avgCheck),
+      growthBookings: g(r.growth.bookings),
+      growthRevenue: g(r.growth.revenue),
+      stadions,
+      slots,
+      unique: r.customers.unique,
+      repeat: r.customers.repeat,
+      topCustomers: topCustomers || none,
+      chart: this.utils.progressChart(r.chart, lang),
+    });
+
+    // Telegram limiti: 4096 belgi
+    return text.length > 4000 ? text.slice(0, 3990) + '…' : text;
   }
 
   @Action(/^advertisement_(\w+)_(\d+)/)
@@ -1642,8 +1712,24 @@ export class BotUpdate {
     return this.ownerService.list(ctx, kind as TxList, Number(page));
   }
   @Action('po_stats')
-  async payoutStats(@Ctx() ctx: MyContext) {
-    return this.ownerService.stats(ctx);
+  payoutStats(@Ctx() ctx: MyContext) {
+    return this.reportService.render(ctx, 'o', 'm', 0);
+  }
+
+  @Action(/^rp_([oshdmcr])_([dwmqy])_(\d+)$/)
+  payoutReport(@Ctx() ctx: MyContext) {
+    const [, view, period, n] = (ctx as any).match;
+    return this.reportService.render(ctx, view, period, Number(n));
+  }
+
+  @Action('rp_xs')
+  payoutExportMenu(@Ctx() ctx: MyContext) {
+    return this.reportService.exportMenu(ctx);
+  }
+
+  @Action(/^rp_x_([dwmqy])$/)
+  payoutExport(@Ctx() ctx: MyContext) {
+    return this.reportService.exportXlsx(ctx, (ctx as any).match[1]);
   }
   @Action(/^po_v_(book|ref|prem)_([\w-]+)_(\d+)$/)
   payoutView(@Ctx() ctx: MyContext) {

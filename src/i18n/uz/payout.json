@@ -17,10 +17,10 @@
   "book": "📅 Bron to'lovlari",
   "prem": "⭐ Premium to'lovlari",
   "ref": "↩️ Qaytarilganlar",
-  "stats": "📊 Hisobot",
+  "empty": "Hozircha to'lovlar yo'q.",
   "retry": "🔄 Qayta topshirish",
   "contact": "✉️ Admin bilan bog'lanish",
-  "empty": "Hozircha to'lovlar yo'q.",
+  "stats": "📊 Hisobot",
   "count": "Muvaffaqiyatli to'lovlar",
   "total": "Umumiy summa",
 
@@ -66,7 +66,7 @@
   "reject_no": "↩️ Yo'q, orqaga",
 
   "no_access": "⛔ Bu bo'lim faqat stadion egalari uchun.",
-  "not_found": "To'lov topilmadi.",
+  "not_found": "🔍 To'lov topilmadi (ID: {id}).\n\nU o'chirilgan yoki sizning stadionlaringizga tegishli emas bo'lishi mumkin. Ro'yxat yangilandi.",
   "list_hint": "Batafsil ko'rish uchun to'lovni tanlang:",
   "free": "Bepul",
   "tx_status": {

@@ -66,7 +66,7 @@
   "reject_no": "↩️ No, go back",
 
   "no_access": "⛔ This section is for stadium owners only.",
-  "not_found": "Payment not found.",
+  "not_found": "🔍 Payment not found (ID: {id}).\n\nIt may have been removed or does not belong to your stadiums. The list was refreshed.",
   "list_hint": "Choose a payment to see the details:",
   "free": "Free",
   "tx_status": {

@@ -106,6 +106,63 @@
 
   "no_results": "❌ Hech qanday bron topilmadi\n\n🔍 Iltimos, ism, telefon raqami yoki bron ID ni to‘g‘ri kiriting",
 
-  "search_empty_input": "⚠️ Qidiruv uchun ma’lumot kiritilmadi. Iltimos, ism, telefon yoki bron ID kiriting"
+  "search_empty_input": "⚠️ Qidiruv uchun ma’lumot kiritilmadi. Iltimos, ism, telefon yoki bron ID kiriting",
 
+  "report": {
+    "period": {
+      "today": "Bugun",
+      "week": "7 kun",
+      "month": "30 kun",
+      "year": "12 oy"
+    },
+    "no_data": "Bu davrda ma'lumot yo'q.",
+    "btn_excel": "📥 Excel yuklab olish",
+    "message": "📊 Hisobot: {period}\n📅 {from} — {to}\n\n📌 Umumiy\n🗂 Jami bronlar: {total}\n✅ Yakunlangan: {completed}\n⏳ Faol: {active}\n❌ Bekor/rad: {cancelled} ({cancelRate}%)\n\n💰 Moliya\nDaromad: {revenue}\nKutilayotgan tushum: {pendingRevenue}\nO'rtacha chek: {avgCheck}\n\n📈 Oldingi davrga nisbatan\nYakunlangan bronlar: {growthBookings}\nDaromad: {growthRevenue}\n\n🏟 Stadionlar\n{stadions}\n\n🕒 Eng band vaqtlar\n{slots}\n\n👥 Mijozlar\nUnikal: {unique} | Qaytganlar: {repeat}\n{topCustomers}\n\n📆 Dinamika\n{chart}",
+    "status": {
+      "PENDING": "Kutilmoqda",
+      "CONFIRMED": "Tasdiqlangan",
+      "PAID": "To'langan",
+      "COMPLETED": "Yakunlangan",
+      "CANCELED": "Bekor qilingan",
+      "NOSHOW": "Kelmadi",
+      "REFUNDED": "Qaytarilgan"
+    },
+    "xls": {
+      "title": "Bronlar hisoboti",
+      "period": "Davr",
+      "generated": "Yaratilgan vaqt",
+      "sheetSummary": "Xulosa",
+      "sheetBookings": "Bronlar",
+      "sMetrics": "Asosiy ko'rsatkichlar",
+      "sStatus": "Holatlar bo'yicha",
+      "sStadium": "Stadionlar bo'yicha",
+      "sDay": "Kunlar bo'yicha",
+      "sSlots": "Eng band vaqtlar",
+      "sCustomers": "Eng faol mijozlar",
+      "metric": "Ko'rsatkich",
+      "value": "Qiymat",
+      "total": "Jami",
+      "count": "Bronlar soni",
+      "amount": "Summa",
+      "share": "Ulushi",
+      "mTotal": "Jami bronlar",
+      "mCompleted": "Yakunlangan",
+      "mActive": "Faol (kutilayotgan)",
+      "mCancelled": "Bekor/rad/kelmadi",
+      "mCancelRate": "Bekor qilish foizi",
+      "mRevenue": "Daromad (yakunlangan)",
+      "mExpected": "Kutilayotgan tushum",
+      "mAvg": "O'rtacha chek",
+      "no": "№",
+      "date": "Sana",
+      "time": "Vaqt",
+      "stadium": "Stadion",
+      "customer": "Mijoz",
+      "phone": "Telefon",
+      "status": "Holat",
+      "price": "Narx",
+      "created": "Yaratilgan",
+      "noPhone": "Kiritilmagan"
+    }
+  }
 }

@@ -192,16 +192,15 @@ export class OwnerManagersUpdate {
       if (!ownerId) return await this.deny(ctx);
       const t = await this.tr(ctx);
       if (!(await this.hasActivePremium(ownerId))) {
-        ctx.answerCbQuery(t('premium.premium_notification.only'), {
+        await ctx.answerCbQuery(t('premium.premium_notification.only'), {
           show_alert: true,
         });
+        return;
       }
-
+      await ctx.answerCbQuery().catch(() => undefined);
       await this.renderList(ctx, ownerId, Number(this.param(ctx, 2)) || 1);
     } catch (error) {
       await this.utils.errorFunction(ctx, error, ErrorContext.OWNER);
-    } finally {
-      await ctx.answerCbQuery().catch(() => undefined);
     }
   }
 
@@ -217,7 +216,9 @@ export class OwnerManagersUpdate {
         ctx.answerCbQuery(t('premium.premium_notification.only'), {
           show_alert: true,
         });
+        return;
       }
+      await ctx.answerCbQuery().catch(() => undefined);
       const stadions = await this.managers.getOwnerStadions(ownerId);
       if (stadions.length === 0) {
         await ctx.reply(t('manager.no_stadion'));
@@ -232,8 +233,6 @@ export class OwnerManagersUpdate {
       );
     } catch (error) {
       await this.utils.errorFunction(ctx, error, ErrorContext.OWNER);
-    } finally {
-      await ctx.answerCbQuery().catch(() => undefined);
     }
   }
 
@@ -248,7 +247,9 @@ export class OwnerManagersUpdate {
         ctx.answerCbQuery(t('premium.premium_notification.only'), {
           show_alert: true,
         });
+        return;
       }
+      await ctx.answerCbQuery().catch(() => undefined);
 
       const stadionId = Number(this.param(ctx, 2));
       const stadions = await this.managers.getOwnerStadions(ownerId);
@@ -267,8 +268,6 @@ export class OwnerManagersUpdate {
       await ctx.editMessageReplyMarkup(kb.reply_markup);
     } catch (error) {
       await this.utils.errorFunction(ctx, error, ErrorContext.OWNER);
-    } finally {
-      await ctx.answerCbQuery().catch(() => undefined);
     }
   }
 
@@ -286,6 +285,7 @@ export class OwnerManagersUpdate {
         });
         return;
       }
+      await ctx.answerCbQuery().catch(() => undefined);
 
       const link = await this.managers.createInvite(ownerId, picked);
       ctx.session.managerPick = [];
@@ -299,8 +299,6 @@ export class OwnerManagersUpdate {
       await ctx.deleteMessage().catch(() => undefined);
     } catch (error) {
       await this.utils.errorFunction(ctx, error, ErrorContext.OWNER);
-    } finally {
-      await ctx.answerCbQuery().catch(() => undefined);
     }
   }
 
@@ -413,6 +411,7 @@ export class OwnerManagersUpdate {
         await this.renderList(ctx, ownerId, page);
         return;
       }
+      await ctx.answerCbQuery().catch(() => undefined);
 
       const text = t('manager.delete_confirm', { name: this.esc(m.name) });
       const kb = Markup.inlineKeyboard([
@@ -431,8 +430,6 @@ export class OwnerManagersUpdate {
       await this.show(ctx, text, kb);
     } catch (error) {
       await this.utils.errorFunction(ctx, error, ErrorContext.OWNER);
-    } finally {
-      await ctx.answerCbQuery().catch(() => undefined);
     }
   }
 
@@ -482,8 +479,6 @@ export class OwnerManagersUpdate {
       await this.renderList(ctx, ownerId, page);
     } catch (error) {
       await this.utils.errorFunction(ctx, error, ErrorContext.OWNER);
-    } finally {
-      await ctx.answerCbQuery().catch(() => undefined);
     }
   }
 
@@ -509,8 +504,6 @@ export class OwnerManagersUpdate {
       await ctx.deleteMessage().catch(() => undefined);
     } catch (error) {
       await this.utils.errorFunction(ctx, error, ErrorContext.OWNER);
-    } finally {
-      await ctx.answerCbQuery().catch(() => undefined);
     }
   }
 }
