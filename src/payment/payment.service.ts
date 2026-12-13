@@ -20,6 +20,11 @@ import { Telegraf } from 'telegraf';
 import { MyContext } from 'src/helpers/bot.sesion';
 import { I18nService } from 'nestjs-i18n';
 import { PLAN_LABELS } from 'src/helpers/interface';
+import {
+  DefaultNotificationSettings,
+  NotificationSettings_type,
+} from 'src/types/notifikation';
+import { NotifikationService } from 'src/notifikation/notifikation.service';
 @Injectable()
 export class PaymentService {
   private readonly logger = new Logger(PaymentService.name);
@@ -30,6 +35,7 @@ export class PaymentService {
     private readonly fiscal: FiscalService,
     private readonly alert: AlertService,
     private readonly i18n: I18nService,
+    private readonly notifikationService: NotifikationService,
   ) {}
 
   findAll() {
@@ -289,6 +295,36 @@ export class PaymentService {
           where: { id: payment.booking.id, status: Booking_status.PENDING },
           data: { status: Booking_status.PAID },
         });
+        const booking = await this.prisma.booking.findUnique({
+          where: { id: payment.booking_id },
+          select: {
+            stadion: {
+              select: {
+                owner_id: true,
+                owner: { select: { notificationSettings: true } },
+              },
+            },
+          },
+        });
+        if (booking) {
+          const settings: NotificationSettings_type = {
+            ...DefaultNotificationSettings,
+            ...(booking.stadion.owner
+              .notificationSettings as Partial<NotificationSettings_type>),
+          };
+          if (settings.BOOKING_CONFIRMED) {
+            this.notifikationService
+              .bookingConfirmentNotifikation(
+                payment.booking_id,
+                booking.stadion.owner_id,
+              )
+              .catch((e) =>
+                this.logger.error(
+                  `BookingConfirmed #${payment.booking_id}: ${e}`,
+                ),
+              );
+          }
+        }
 
         this.logger.log(
           `Payment qabul qilindi: booking #${payment.booking.id}, tx #${payment.id}, tasdiqlandi=${confirmed.count > 0}`,
