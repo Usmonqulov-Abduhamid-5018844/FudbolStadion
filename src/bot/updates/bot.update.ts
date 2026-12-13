@@ -2143,7 +2143,7 @@ export class BotUpdate {
         : 'booking.cancel_note_cash',
       {
         deadline: formatDateTime(policy.deadline, lang),
-        house:
+        hours:
           policy.kind === 'online'
             ? ONLINE_CANCEL_WINDOW_HOURS
             : CASH_CANCEL_HOURS_BEFORE_START,
