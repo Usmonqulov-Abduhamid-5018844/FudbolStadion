@@ -1890,6 +1890,9 @@ export class BotUpdate {
       ...(booking.stadion.owner
         .notificationSettings as Partial<NotificationSettings_type>),
     };
+    this.logger.log(
+      `Notif #${booking.id}: BOOKING_CONFIRMED=${settings.BOOKING_CONFIRMED}, owner=${booking.stadion.owner_id}`,
+    );
     if (settings.BOOKING_CONFIRMED) {
       this.background(
         this.notifikationService.bookingConfirmentNotifikation(
@@ -2062,6 +2065,7 @@ export class BotUpdate {
       'Markdown',
     );
   }
+
   private async loadCancellable(
     ctx: MyContext,
     bookingId: number,
@@ -2217,47 +2221,64 @@ export class BotUpdate {
           );
         }
       } catch (error) {
-        // Orqaga qaytaramiz: webhook allaqachon REFUNDED qilgan bo'lsa, tegmaydi
-        try {
-          await this.prisma.$transaction(async (tx) => {
-            await tx.booking.updateMany({
-              where: { id: booking.id, status: 'REFUND_PENDING' },
-              data: { status: 'PAID' },
-            });
-            await tx.tranzaktion.updateMany({
-              where: { id: transaction.id, refunded_at: null },
-              data: { refund_status: null },
-            });
-          });
-        } catch (rollbackError) {
-          this.logger.error(
-            `Refund rollback xatosi (#${booking.id}): ${rollbackError}`,
-          );
-        }
+        const errorMessage =
+          error instanceof Error ? error.message : String(error);
 
-        await this.alert.notify(
-          `Qaytarish amalga oshmadi · Bron #${booking.id}`,
-          [
-            error instanceof Error ? error.message : String(error),
-            `Payment: ${transaction.provider_payment_id}`,
-            `Order: ${transaction.provider_order_id ?? '-'}`,
-            `Tranzaksiya: ${transaction.id}`,
-          ].join('\n'),
-          AlertType.REFUND,
-        );
-
-        const failed = await ctx.reply(t('booking.refund_failed'), {
-          parse_mode:"HTML",
-          reply_markup: {
-            
-            inline_keyboard: [
-              [{ text: t('schedule.back'), callback_data: 'back_user_5' }],
-            ],
-          },
+        // Webhook qaytarishni allaqachon tasdiqlagan bo'lishi mumkin:
+        // u biroz kech kelishi mumkinligi uchun qisqa kutamiz va bazadan o'qiymiz
+        await new Promise((resolve) => setTimeout(resolve, 3000));
+        const fresh = await this.prisma.booking.findUnique({
+          where: { id: booking.id },
+          select: { status: true },
         });
-        ctx.session.bookingBrones ??= [];
-        ctx.session.bookingBrones.push(failed.message_id);
-        return; // "bekor qilindi" xabari va owner notifikatsiyasi ketmasin
+
+        if (fresh?.status === 'REFUNDED') {
+          // Pul qaytgan: bu xato emas, muvaffaqiyatli oqim davom etadi
+          this.logger.warn(
+            `cancelPayment xato qaytardi, lekin bron #${booking.id} allaqachon REFUNDED: ${errorMessage}`,
+          );
+        } else {
+          // Haqiqiy xato: orqaga qaytaramiz
+          try {
+            await this.prisma.$transaction(async (tx) => {
+              await tx.booking.updateMany({
+                where: { id: booking.id, status: 'REFUND_PENDING' },
+                data: { status: 'PAID' },
+              });
+              await tx.tranzaktion.updateMany({
+                where: { id: transaction.id, refunded_at: null },
+                data: { refund_status: null },
+              });
+            });
+          } catch (rollbackError) {
+            this.logger.error(
+              `Refund rollback xatosi (#${booking.id}): ${rollbackError}`,
+            );
+          }
+
+          await this.alert.notify(
+            `Qaytarish amalga oshmadi · Bron #${booking.id}`,
+            [
+              errorMessage,
+              `Payment: ${transaction.provider_payment_id}`,
+              `Order: ${transaction.provider_order_id ?? '-'}`,
+              `Tranzaksiya: ${transaction.id}`,
+            ].join('\n'),
+            AlertType.REFUND,
+          );
+
+          const failed = await ctx.reply(t('booking.refund_failed'), {
+            parse_mode: 'HTML',
+            reply_markup: {
+              inline_keyboard: [
+                [{ text: t('schedule.back'), callback_data: 'back_user_5' }],
+              ],
+            },
+          });
+          ctx.session.bookingBrones ??= [];
+          ctx.session.bookingBrones.push(failed.message_id);
+          return; // "bekor qilindi" xabari va owner notifikatsiyasi ketmasin
+        }
       }
 
       // 3) Adminga xabar: xato bo'lsa jarayonni buzmaydi
