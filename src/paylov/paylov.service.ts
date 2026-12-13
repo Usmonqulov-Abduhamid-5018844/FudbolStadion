@@ -12,6 +12,13 @@ import {
   PaylovCheckoutResponse,
   PaylovMethod,
 } from 'src/helpers/interface/enum';
+import { Agent, fetch as undiciFetch } from 'undici';
+
+// Faqat IPv4 soket ochadi, IPv6 ga o'tib ketishi mumkin emas
+const ipv4Dispatcher = new Agent({
+  connect: { family: 4 },
+  keepAliveTimeout: 10_000,
+});
 
 const FALLBACK_METHODS: PaylovMethod[] = [
   { name: 'payme', label: 'Payme', sort_order: 1, is_active: true },
@@ -125,9 +132,9 @@ export class PaylovService {
     const ts = Date.now().toString();
     const signedPath = this.basePath + path;
     const signature = this.signRequest(method, signedPath, ts, body);
-    let res: Response;
+    let res: Awaited<ReturnType<typeof undiciFetch>>;
     try {
-      res = await fetch(this.baseUrl + path, {
+      res = await undiciFetch(this.baseUrl + path, {
         method,
         headers: {
           'Content-Type': 'application/json',
@@ -137,6 +144,7 @@ export class PaylovService {
         },
         body: method === 'POST' ? body : undefined,
         signal: AbortSignal.timeout(15_000),
+        dispatcher: ipv4Dispatcher
       });
     } catch (e) {
       this.logger.error(`Paylov ${method} ${signedPath} ulanish xatosi: ${e}`);
