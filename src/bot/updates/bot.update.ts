@@ -2247,7 +2247,9 @@ export class BotUpdate {
         );
 
         const failed = await ctx.reply(t('booking.refund_failed'), {
+          parse_mode:"HTML",
           reply_markup: {
+            
             inline_keyboard: [
               [{ text: t('schedule.back'), callback_data: 'back_user_5' }],
             ],
