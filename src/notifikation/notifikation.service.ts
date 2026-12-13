@@ -205,7 +205,6 @@ This time slot is now available for other customers to book.`,
       });
 
       if (!owner){
-        console.warn(`sendNotification: owner topilmadi chatId=${chatId}`);
         return
       }
 
@@ -225,7 +224,6 @@ This time slot is now available for other customers to book.`,
       };
 
       if (!settings[notification.type]) {
-         console.warn(`sendNotification: ${notification.type} o'chiq`);
         return;
       }
       const sessions = await this.prisma.sesion.findUnique({

@@ -285,7 +285,7 @@ export class PaymentService {
 
         if (claimed.count === 0) {
           this.logger.log(
-            `Payment #${transactionId} allaqachon qayta ishlangan (duplicate webhook)`,
+            `Payment #${(transactionId).slice(0,5)} allaqachon qayta ishlangan (duplicate webhook)`,
           );
           return { processed: false, bookingConfirmed: false };
         }

@@ -1890,9 +1890,7 @@ export class BotUpdate {
       ...(booking.stadion.owner
         .notificationSettings as Partial<NotificationSettings_type>),
     };
-    this.logger.log(
-      `Notif #${booking.id}: BOOKING_CONFIRMED=${settings.BOOKING_CONFIRMED}, owner=${booking.stadion.owner_id}`,
-    );
+    
     if (settings.BOOKING_CONFIRMED) {
       this.background(
         this.notifikationService.bookingConfirmentNotifikation(
