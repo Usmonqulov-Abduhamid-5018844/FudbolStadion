@@ -2141,7 +2141,13 @@ export class BotUpdate {
       policy.kind === 'online'
         ? 'booking.cancel_note_online'
         : 'booking.cancel_note_cash',
-      { deadline: formatDateTime(policy.deadline, lang) },
+      {
+        deadline: formatDateTime(policy.deadline, lang),
+        house:
+          policy.kind === 'online'
+            ? ONLINE_CANCEL_WINDOW_HOURS
+            : CASH_CANCEL_HOURS_BEFORE_START,
+      },
     );
 
     await this.utils.safeEditOrReply(

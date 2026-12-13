@@ -136,7 +136,7 @@
 
   "date_expired": "⏳ Bu sana endi mavjud emas yoki eskirgan.\nIltimos, sanani qaytadan tanlang.",
   "cancel_until": "⏳ Bekor qilish muddati: <b>{deadline}</b> gacha",
-  "cancel_note_online": "ℹ️ Online to'lov qilingan. {deadline} gacha bekor qilsangiz, to'lov summasi qaytariladi. Undan keyin bekor qilinsa, mablag' qaytarilmaydi.",
+  "cancel_note_online": "ℹ️ Online to'lov qilingan. To'lovdan keyin {hours} soat ichida (va bron boshlanishidan oldin) bekor qilsangiz, to'lov summasi qaytariladi. Oxirgi muddat: {deadline}. Undan keyin bekor qilib bo'lmaydi.",
   "cancel_note_cash": "ℹ️ Bronni {deadline} gacha bekor qilish mumkin. Undan keyin bekor qilib bo'lmaydi.",
   "online_required": "⚠️ Oldingi bronlarga kelmaganingiz sababli bu stadionda faqat online to'lov mumkin."
 }
