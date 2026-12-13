@@ -125,6 +125,7 @@
       "COMPLETED": "Yakunlangan",
       "CANCELED": "Bekor qilingan",
       "NOSHOW": "Kelmadi",
+      "REFUND_PENDING": "Qaytarish kutilmoqda",
       "REFUNDED": "Qaytarilgan"
     },
     "xls": {
@@ -162,7 +163,11 @@
       "status": "Holat",
       "price": "Narx",
       "created": "Yaratilgan",
-      "noPhone": "Kiritilmagan"
-    }
+      "noPhone": "Kiritilmagan",
+      "file": "stadionbron_bronlar"
+    },
+    "wait": "⏳ Iltimos, biroz kuting va qayta urinib ko'ring.",
+    "export_empty": "📭 «{period}» uchun bronlar yo'q. Boshqa davrni tanlang.",
+    "export_caption": "📥 Bronlar hisoboti: <b>{period}</b>\n🗓 {range}"
   }
 }

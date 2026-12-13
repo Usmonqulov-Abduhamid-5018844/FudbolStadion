@@ -1730,7 +1730,6 @@ export class OwnersService {
       await this.utils.errorFunction(ctx, error, ErrorContext.OWNER);
     }
   }
-
   async retry(ctx: MyContext) {
     try {
       const lang = await this.utils.langs(ctx);
@@ -1743,7 +1742,6 @@ export class OwnersService {
       await this.utils.errorFunction(ctx, error, ErrorContext.OWNER);
     }
   }
-
   async chooseType(ctx: MyContext, type: BizType) {
     try {
       const lang = await this.utils.langs(ctx);
@@ -1772,7 +1770,6 @@ export class OwnersService {
       await this.utils.errorFunction(ctx, error, ErrorContext.OWNER);
     }
   }
-
   async list(ctx: MyContext, kind: TxList, page: number) {
     try {
       const lang = await this.utils.langs(ctx);

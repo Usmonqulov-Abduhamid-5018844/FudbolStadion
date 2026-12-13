@@ -25,7 +25,7 @@ import {
   TransactionStatus,
   GatewayMethod,
 } from '@prisma/client';
-import { formatDate } from 'src/helpers/dateFormat';
+import { formatDate, formatDateTime } from 'src/helpers/dateFormat';
 import { canPayByCard, getStadionIds } from 'src/helpers/stadions';
 import {
   Booking_limit,
@@ -35,6 +35,7 @@ import {
 } from 'src/helpers/interface/enum';
 import { PaylovService } from 'src/paylov/paylov.service';
 import { canAccessStadion, stadionScope } from 'src/common/actor/actor';
+import { getCancelPolicy } from 'src/helpers/cancel-policy';
 
 const TASHKENT_TZ = 'Asia/Tashkent';
 const NEARBY_RADIUS_METERS = 3000;
@@ -403,7 +404,7 @@ export class UsersService {
           .oneTime(),
       );
       await this.utils.clear_user_SessionMessages(ctx);
-      await this.utils.deleteClickedMessage(ctx)
+      await this.utils.deleteClickedMessage(ctx);
     } catch (error) {
       await this.utils.errorFunction(ctx, error, ErrorContext.USER);
     }
@@ -422,26 +423,24 @@ export class UsersService {
         );
         return;
       }
-      ctx.session.user_step = "user_menu"
-      await this.utils.safeEditOrReply(ctx,this.t(lang, 'settings.title'), {
-       
-          inline_keyboard: [
-            [
-              {
-                text: this.t(lang, 'settings.language'),
-                callback_data: 'user_language',
-              },
-            ],
-            [
-              {
-                text: this.t(lang, 'settings.phone'),
-                callback_data: 'user_phone',
-              },
-            ],
-            this.backButton(lang, 'back_user_1'),
+      ctx.session.user_step = 'user_menu';
+      await this.utils.safeEditOrReply(ctx, this.t(lang, 'settings.title'), {
+        inline_keyboard: [
+          [
+            {
+              text: this.t(lang, 'settings.language'),
+              callback_data: 'user_language',
+            },
           ],
-        },
-      );
+          [
+            {
+              text: this.t(lang, 'settings.phone'),
+              callback_data: 'user_phone',
+            },
+          ],
+          this.backButton(lang, 'back_user_1'),
+        ],
+      });
       ctx.session.step = null;
     } catch (error) {
       await this.utils.errorFunction(ctx, error, ErrorContext.USER);
@@ -628,7 +627,8 @@ export class UsersService {
       switch (data) {
         case 'language': {
           await this.answerCb(ctx);
-          await this.utils.safeEditOrReply(ctx,
+          await this.utils.safeEditOrReply(
+            ctx,
             this.t(lang, 'common.START'),
             Markup.inlineKeyboard([
               [Markup.button.callback(`🇺🇿 O'zbekcha`, `lang_uz`)],
@@ -640,7 +640,7 @@ export class UsersService {
                   'back_user_2',
                 ),
               ],
-            ]).reply_markup
+            ]).reply_markup,
           );
           ctx.session.step = 'user_langs';
           return;
@@ -797,6 +797,15 @@ export class UsersService {
               region_items: { select: { name: true } },
             },
           },
+          tranzaktions: {
+            where: {
+              status: TransactionStatus.SUCCESS,
+              provider: PaymentProvider.PAYLOV,
+            },
+            orderBy: { createdAt: 'desc' },
+            take: 1,
+            select: { paid_at: true, createdAt: true },
+          },
         },
         skip: (page - 1) * Booking_limit,
         take: Booking_limit,
@@ -828,6 +837,13 @@ export class UsersService {
         item.stadion.region.name,
         item.stadion.region_items.name,
       );
+      const paid = item.tranzaktions[0];
+      const paidAt = paid ? (paid.paid_at ?? paid.createdAt) : null;
+      const policy = getCancelPolicy({
+        status: item.status,
+        startAt: item.startAt,
+        paidAt,
+      });
 
       const lines = [
         `${this.t(lang, 'bookingHistory.booking.id')}: ${item.id}`,
@@ -841,6 +857,13 @@ export class UsersService {
       ];
       if (item.check_in) {
         lines.push(this.t(lang, 'bookingHistory.booking.check_in'));
+      }
+      if (policy.allowed && !item.check_in) {
+        lines.push(
+          this.t(lang, 'booking.cancel_until', {
+            deadline: formatDateTime(policy.deadline, lang),
+          }),
+        );
       }
       lines.push(
         `${this.t(lang, 'bookingHistory.booking.location')}: ${locationText}`,
@@ -861,6 +884,7 @@ export class UsersService {
             total,
             item.check_in,
             lang,
+            paidAt
           ),
         },
       });

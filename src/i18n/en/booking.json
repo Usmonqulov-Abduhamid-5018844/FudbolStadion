@@ -131,5 +131,8 @@
 
   "booking_user_only": "⚠️ You are currently using an administrator account.\n\nTo make a booking, please log in with a regular user account.",
 
-  "date_expired": "⏳ This date is no longer available or has expired.\nPlease choose a date again."
+  "date_expired": "⏳ This date is no longer available or has expired.\nPlease choose a date again.",
+  "cancel_until": "⏳ You can cancel until: <b>{deadline}</b>",
+  "cancel_note_online": "ℹ️ This booking was paid online. If you cancel before {deadline}, the payment will be refunded. After that, no refund is given.",
+  "cancel_note_cash": "ℹ️ You can cancel this booking until {deadline}. After that, cancellation is not possible."
 }

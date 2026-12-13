@@ -126,6 +126,7 @@
       "COMPLETED": "Completed",
       "CANCELED": "Cancelled",
       "NOSHOW": "No-show",
+      "REFUND_PENDING": "Refund pending",
       "REFUNDED": "Refunded"
     },
     "xls": {
@@ -163,7 +164,11 @@
       "status": "Status",
       "price": "Price",
       "created": "Created",
-      "noPhone": "Not provided"
-    }
+      "noPhone": "Not provided",
+      "file": "stadionbron_bookings"
+    },
+    "wait": "⏳ Please wait a moment and try again.",
+    "export_empty": "📭 No bookings for “{period}”. Choose another period.",
+    "export_caption": "📥 Bookings report: <b>{period}</b>\n🗓 {range}"
   }
 }

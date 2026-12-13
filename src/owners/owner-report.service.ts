@@ -650,14 +650,21 @@ export class OwnerReportService {
         monthly: period === 'q' || period === 'y',
       });
 
+      const safe = (s: string): string =>
+        s.trim().replace(/[^\p{L}\p{N}-]+/gu, '_');
+      const stamp = localKey(new Date()).split('-').reverse().join('-');
+
       await ctx.replyWithDocument(
-        { source: file, filename: `${t('xl.file')}_${period}_${localKey(r.to)}.xlsx` },
+        {
+          source: file,
+          filename: `${safe(t('xl.file'))}_${safe(t(`p.${period}`))}_${stamp}.xlsx`,
+        },
         {
           caption: t('export_caption', {
             period: t(`p.${period}`),
             range: rangeText,
           }),
-          parse_mode:"HTML"
+          parse_mode: 'HTML',
         },
       );
     } catch (error) {

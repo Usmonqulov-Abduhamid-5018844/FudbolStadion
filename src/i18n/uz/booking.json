@@ -134,5 +134,8 @@
 
   "booking_user_only": "⚠️ Siz hozir administrator akkauntidasiz.\n\nBron qilish uchun oddiy foydalanuvchi akkauntidan kirishingiz kerak.",
 
-  "date_expired": "⏳ Bu sana endi mavjud emas yoki eskirgan.\nIltimos, sanani qaytadan tanlang."
+  "date_expired": "⏳ Bu sana endi mavjud emas yoki eskirgan.\nIltimos, sanani qaytadan tanlang.",
+  "cancel_until": "⏳ Bekor qilish muddati: <b>{deadline}</b> gacha",
+  "cancel_note_online": "ℹ️ Online to'lov qilingan. {deadline} gacha bekor qilsangiz, to'lov summasi qaytariladi. Undan keyin bekor qilinsa, mablag' qaytarilmaydi.",
+  "cancel_note_cash": "ℹ️ Bronni {deadline} gacha bekor qilish mumkin. Undan keyin bekor qilib bo'lmaydi."
 }

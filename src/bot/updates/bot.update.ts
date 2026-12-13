@@ -58,7 +58,7 @@ import {
 } from 'src/types/notifikation';
 import { PAYMENT_PROVIDERS } from 'src/helpers/provider';
 import { AdminService } from 'src/admin/admin.service';
-import { formatDate } from 'src/helpers/dateFormat';
+import { formatDate, formatDateTime } from 'src/helpers/dateFormat';
 import { NotifikationService } from 'src/notifikation/notifikation.service';
 import {
   AlertType,
@@ -86,6 +86,11 @@ import {
   ReportPeriod,
 } from 'src/owners/owner-report.types';
 import { Owner_booking_ReportService } from 'src/owners/owner-booking-report.service';
+import {
+  CASH_CANCEL_HOURS_BEFORE_START,
+  getCancelPolicy,
+  ONLINE_CANCEL_WINDOW_HOURS,
+} from 'src/helpers/cancel-policy';
 class InvalidCallbackError extends Error {
   constructor(message: string) {
     super(message);
@@ -406,44 +411,6 @@ export class BotUpdate {
       return false;
     }
     return true;
-  }
-
-  private async loadCancellable(
-    ctx: MyContext,
-    bookingId: number,
-    lang: string,
-  ) {
-    const t = this.tr(lang);
-    const booking = await this.prisma.booking.findUnique({
-      where: { id: bookingId },
-      include: { stadion: { include: { owner: true } }, user: true },
-    });
-
-    if (!booking) {
-      await this.notFound(ctx, 'Bron', bookingId);
-      return null;
-    }
-    if (!this.isBookingOwner(booking, ctx)) {
-      await this.deny(ctx, lang);
-      return null;
-    }
-    if (!['PENDING', 'CONFIRMED', 'PAID'].includes(booking.status)) {
-      await this.alertBox(ctx, t('booking.already_cancelled'));
-      return null;
-    }
-
-    const { totalMinutes } = this.utils.bookingTimeCalculateRaw(
-      booking.date,
-      booking.start_time,
-    );
-    if (!canCancelBooking(totalMinutes)) {
-      await this.alertBox(
-        ctx,
-        t('booking.cancel_too_late', { hours: MIN_CANCEL_HOURS_BEFORE }),
-      );
-      return null;
-    }
-    return booking;
   }
 
   private paymentSwitchBlock(
@@ -1480,21 +1447,41 @@ export class BotUpdate {
         return;
       }
 
-      const rows = await this.report.loadRows(ownerId, period as ReportPeriod);
+      const p = period as ReportPeriod;
+      const periodName = t(`owner_booking.report.period.${p}`);
 
-      if (rows.length === 0) {
-        await this.alertBox(ctx, t('owner_booking.report.no_data'));
+      // tez-tez bosishdan himoya
+      if (Date.now() - (this.lastExport.get(ctx.from!.id) ?? 0) < 15_000) {
+        await this.alertBox(ctx, t('owner_booking.report.wait'));
         return;
       }
+
+      const rows = await this.report.loadRows(ownerId, p);
+      if (rows.length === 0) {
+        await this.alertBox(
+          ctx,
+          t('owner_booking.report.export_empty', { period: periodName }),
+        );
+        return;
+      }
+
+      this.lastExport.set(ctx.from!.id, Date.now());
       await ctx.answerCbQuery(t('loading.loading')).catch(() => undefined);
-      const { buffer, filename } = await this.report.buildExcel(
+
+      const { buffer, filename, rangeText } = await this.report.buildExcel(
         rows,
-        period as ReportPeriod,
+        p,
         t,
       );
       await ctx.replyWithDocument(
         { source: buffer, filename },
-        { caption: t('owner_booking.report.period.' + period) },
+        {
+          caption: t('owner_booking.report.export_caption', {
+            period: periodName,
+            range: rangeText,
+          }),
+          parse_mode: 'HTML',
+        },
       );
     } catch (error) {
       await ctx.answerCbQuery().catch(() => undefined);
@@ -1519,11 +1506,14 @@ export class BotUpdate {
         ? `${t('owner_booking.report.period.' + period)}\n\n${t('owner_booking.report.no_data')}`
         : this.formatReport(report, lang);
 
-    const periodRow = REPORT_PERIODS.map((p) => ({
-      text: (p === period ? '• ' : '') + t('owner_booking.report.period.' + p),
-      callback_data:
-        p === period ? 'ownStat_noop' : `ownStat_view_${p}_${ownerId}`,
-    }));
+    const periodRow = REPORT_PERIODS.map((p) => {
+      const label = t('owner_booking.report.period.' + p);
+      return {
+        text: p === period ? `• ${label} •` : label,
+        callback_data:
+          p === period ? 'ownStat_noop' : `ownStat_view_${p}_${ownerId}`,
+      };
+    });
 
     const hasData = report.totals.total > 0;
     await this.utils.safeEditOrReply(ctx, text, {
@@ -1543,6 +1533,8 @@ export class BotUpdate {
       ],
     });
   }
+  private readonly lastExport = new Map<number, number>();
+
   private formatReport(r: OwnerReport, lang: string): string {
     const t = this.tr(lang);
     const unit = t('owner_booking.unit_count');
@@ -1559,7 +1551,7 @@ export class BotUpdate {
         .slice(0, 10)
         .map(
           (s, i) =>
-            `${i + 1}. ${s.name}: ${s.count} ${unit} · ${formatSum(s.revenue)}`,
+            `${i + 1}. ${escapeHtml(s.name.slice(0, 25))}: ${s.count} ${unit} · ${formatSum(s.revenue)}`,
         )
         .join('\n') || none;
 
@@ -1571,7 +1563,7 @@ export class BotUpdate {
     const topCustomers = r.customers.top
       .map(
         (c) =>
-          `• ${c.name ?? none}${c.phone ? ` (${c.phone})` : ''} — ${c.count} ${unit}`,
+          `• ${escapeHtml(c.name ?? none)}${c.phone ? ` (${escapeHtml(c.phone)})` : ''} — ${c.count} ${unit}`,
       )
       .join('\n');
 
@@ -1598,7 +1590,9 @@ export class BotUpdate {
     });
 
     // Telegram limiti: 4096 belgi
-    return text.length > 4000 ? text.slice(0, 3990) + '…' : text;
+    if (text.length <= 4000) return text;
+    const cut = text.lastIndexOf('\n\n', 3900); // bo'limlar orasidan kesiladi
+    return text.slice(0, cut > 0 ? cut : 3900);
   }
 
   @Action(/^advertisement_(\w+)_(\d+)/)
@@ -2068,23 +2062,96 @@ export class BotUpdate {
       'Markdown',
     );
   }
+  private async loadCancellable(
+    ctx: MyContext,
+    bookingId: number,
+    lang: string,
+  ) {
+    const t = this.tr(lang);
+    const booking = await this.prisma.booking.findUnique({
+      where: { id: bookingId },
+      include: { stadion: { include: { owner: true } }, user: true },
+    });
+
+    if (!booking) {
+      await this.notFound(ctx, 'Bron', bookingId);
+      return null;
+    }
+    if (!this.isBookingOwner(booking, ctx)) {
+      await this.deny(ctx, lang);
+      return null;
+    }
+
+    // Online to'langan bronda muvaffaqiyatli Paylov tranzaksiyasi bo'lishi shart
+    const transaction =
+      booking.status === 'PAID'
+        ? await this.prisma.tranzaktion.findFirst({
+            where: {
+              booking_id: booking.id,
+              status: TransactionStatus.SUCCESS,
+              provider: PaymentProvider.PAYLOV,
+            },
+            orderBy: { createdAt: 'desc' },
+          })
+        : null;
+
+    if (booking.status === 'PAID' && !transaction?.provider_payment_id) {
+      throw new Error(
+        `Bron #${booking.id} PAID, lekin yaroqli Paylov SUCCESS tranzaksiyasi topilmadi`,
+      );
+    }
+
+    const policy = getCancelPolicy({
+      status: booking.status,
+      startAt: booking.startAt,
+      paidAt: transaction
+        ? (transaction.paid_at ?? transaction.createdAt)
+        : null,
+    });
+
+    if (!policy.allowed) {
+      const text = {
+        status: t('booking.already_cancelled'),
+        no_payment: t('booking.already_cancelled'),
+        cash_too_late: t('booking.cancel_too_late', {
+          hours: CASH_CANCEL_HOURS_BEFORE_START,
+        }),
+        online_expired: t('booking.cancel_online_expired', {
+          hours: ONLINE_CANCEL_WINDOW_HOURS,
+        }),
+        online_too_late: t('booking.cancel_started'),
+      }[policy.reason];
+      await this.alertBox(ctx, text);
+      return null;
+    }
+
+    return { booking, transaction, policy };
+  }
   private async cancelChecking(
     ctx: MyContext,
     bookingId: number,
     lang: string,
   ): Promise<void> {
     const t = this.tr(lang);
-    const booking = await this.loadCancellable(ctx, bookingId, lang);
-    if (!booking) return;
+    const loaded = await this.loadCancellable(ctx, bookingId, lang);
+    if (!loaded) return;
+    const { booking, policy } = loaded;
+
+    const note = t(
+      policy.kind === 'online'
+        ? 'booking.cancel_note_online'
+        : 'booking.cancel_note_cash',
+      { deadline: formatDateTime(policy.deadline, lang) },
+    );
 
     await this.utils.safeEditOrReply(
       ctx,
-      t('booking.cancel_confirm', {
+      `${t('booking.cancel_confirm', {
         stadion: booking.stadion.name,
         date: formatDate(booking.date, lang),
         start_time: booking.start_time,
         end_time: booking.end_time,
-      }),
+      })}\n\n${note}`,
       {
         inline_keyboard: [
           [
@@ -2105,23 +2172,16 @@ export class BotUpdate {
     lang: string,
   ): Promise<void> {
     const t = this.tr(lang);
-    const booking = await this.loadCancellable(ctx, bookingId, lang);
-    if (!booking) return;
+    const loaded = await this.loadCancellable(ctx, bookingId, lang);
+    if (!loaded) return;
+    const { booking, transaction } = loaded;
 
     const wasPaid = booking.status === 'PAID';
 
     if (wasPaid) {
-      const transaction = await this.prisma.tranzaktion.findFirst({
-        where: { booking_id: booking.id, status: TransactionStatus.SUCCESS },
-        orderBy: { createdAt: 'desc' },
-      });
-      if (
-        !transaction ||
-        !transaction.provider ||
-        !transaction.provider_payment_id
-      ) {
+      if (!transaction || !transaction.provider_payment_id) {
         throw new Error(
-          `Bron #${booking.id} PAID, lekin yaroqli SUCCESS tranzaksiya topilmadi`,
+          `Bron #${booking.id} PAID, lekin tranzaksiya topilmadi`,
         );
       }
 

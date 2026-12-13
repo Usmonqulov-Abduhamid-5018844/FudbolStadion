@@ -34,6 +34,7 @@ import {
   ErrorLevel,
 } from 'src/helpers/interface/enum';
 import { APP_TZ } from 'src/helpers/dateFormat';
+import { getCancelPolicy } from 'src/helpers/cancel-policy';
 
 export interface TimeSlot {
   start: string;
@@ -260,6 +261,7 @@ export class UtilisService implements OnModuleInit {
     total: number,
     check_in: boolean,
     lang: string,
+    paidAt: Date | null = null, // online to'lov vaqti (PAID bronlar uchun)
   ) {
     const buttons: InlineKeyboardButton[][] = [];
     const isSinglePage = page === 1 && Math.ceil(total / limit) === 1;
@@ -271,6 +273,10 @@ export class UtilisService implements OnModuleInit {
     const { totalMinutes: endMinutes } = this.timeUntil(endAt);
 
     const t = (key: string): string => this.i18n.translate(key, { lang });
+
+    // Bekor qilish tugmasi faqat qoida ruxsat bersa chiqadi
+    const canCancel =
+      !check_in && getCancelPolicy({ status, startAt, paidAt }).allowed;
 
     const backBtn = { text: t('schedule.back'), callback_data: 'back_user_5' };
     const cancelBtn = {
@@ -297,10 +303,10 @@ export class UtilisService implements OnModuleInit {
     if (status === 'PENDING') {
       if (booking_peyments === 'CASH') {
         if (stadion_peyments === 'GIBRID') buttons.push([changePaymentBtn]);
-        buttons.push([confirmBtn, cancelBtn]);
+        buttons.push(canCancel ? [confirmBtn, cancelBtn] : [confirmBtn]);
       }
       if (booking_peyments === 'CARD') {
-        buttons.push([payBtn, cancelBtn]);
+        buttons.push(canCancel ? [payBtn, cancelBtn] : [payBtn]);
       }
     }
 
@@ -310,7 +316,7 @@ export class UtilisService implements OnModuleInit {
         return buttons;
       }
 
-      if (canCancelBooking(totalMinutes)) {
+      if (canCancel) {
         if (booking_peyments === 'CASH' && stadion_peyments === 'GIBRID') {
           buttons.push([changePaymentBtn]);
         }

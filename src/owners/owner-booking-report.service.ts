@@ -20,7 +20,12 @@ const DAY = 86_400_000;
 const MAX_EXCEL_ROWS = 20_000;
 
 const ACTIVE: Booking_status[] = ['PENDING', 'CONFIRMED', 'PAID'];
-const CANCELLED: Booking_status[] = ['CANCELED', 'NOSHOW', 'REFUNDED'];
+const CANCELLED: Booking_status[] = [
+  'CANCELED',
+  'NOSHOW',
+  'REFUND_PENDING',
+  'REFUNDED',
+];
 const COUNTED: Booking_status[] = ['PENDING', 'CONFIRMED', 'PAID', 'COMPLETED'];
 
 type Price = number | Prisma.Decimal | null;
@@ -67,7 +72,7 @@ export class Owner_booking_ReportService {
       status: { in: COUNTED },
     };
 
-    const [byStatus, prevByStatus, byStadion, byDate, bySlot, byCustomer] =
+    const [byStatus, prevByStatus, byStadion, byDate, bySlot, customerRows] =
       await Promise.all([
         this.prisma.booking.groupBy({
           by: ['status'],
@@ -97,11 +102,15 @@ export class Owner_booking_ReportService {
           where: counted,
           _count: { _all: true },
         }),
-        this.prisma.booking.groupBy({
-          by: ['customer_phone'],
+        // Mijozlar: onlayn bronlarda ism va telefon `user` da, qo'lda kiritilganlarda `customer_*` da
+        this.prisma.booking.findMany({
           where: counted,
-          _count: { _all: true },
-          _max: { customer_name: true },
+          take: MAX_EXCEL_ROWS,
+          select: {
+            customer_name: true,
+            customer_phone: true,
+            user: { select: { id: true, full_name: true, phone: true } },
+          },
         }),
       ]);
 
@@ -139,17 +148,24 @@ export class Owner_booking_ReportService {
     const topSlots = [...slots].sort((a, b) => b.count - a.count).slice(0, 3);
 
     // --- Mijozlar ---
+    const byCustomer = new Map<
+      string,
+      { name: string | null; phone: string | null; count: number }
+    >();
+    for (const b of customerRows) {
+      const phone = b.user?.phone ?? b.customer_phone;
+      const name = b.user?.full_name ?? b.customer_name;
+      // onlayn mijoz user.id bo'yicha, qo'lda kiritilgan telefon yoki ism bo'yicha guruhlanadi
+      const key = b.user ? `u${b.user.id}` : (phone ?? `n:${name ?? ''}`);
+      const cur = byCustomer.get(key) ?? { name, phone, count: 0 };
+      cur.count++;
+      byCustomer.set(key, cur);
+    }
+    const customerList = [...byCustomer.values()];
     const customers = {
-      unique: byCustomer.length,
-      repeat: byCustomer.filter((c) => c._count._all > 1).length,
-      top: [...byCustomer]
-        .sort((a, b) => b._count._all - a._count._all)
-        .slice(0, 3)
-        .map((c) => ({
-          phone: c.customer_phone,
-          name: c._max.customer_name,
-          count: c._count._all,
-        })),
+      unique: customerList.length,
+      repeat: customerList.filter((c) => c.count > 1).length,
+      top: [...customerList].sort((a, b) => b.count - a.count).slice(0, 3),
     };
 
     // --- Grafik ---
@@ -234,6 +250,7 @@ export class Owner_booking_ReportService {
       orderBy: [{ date: 'asc' }, { start_time: 'asc' }],
       take: MAX_EXCEL_ROWS,
       select: {
+        user: { select: { full_name: true, phone: true } },
         id: true,
         date: true,
         start_time: true,
@@ -253,8 +270,8 @@ export class Owner_booking_ReportService {
       start: String(b.start_time),
       end: String(b.end_time),
       stadion: b.stadion.name,
-      customer: b.customer_name ?? '',
-      phone: b.customer_phone,
+      customer: b.user?.full_name ?? b.customer_name ?? '',
+      phone: b.user?.phone ?? b.customer_phone,
       status: b.status,
       price: b.total_price == null ? 0 : Number(b.total_price),
       createdAt: b.createdAt,
@@ -265,7 +282,7 @@ export class Owner_booking_ReportService {
     rows: BookingRow[],
     period: ReportPeriod,
     t: Translate,
-  ): Promise<{ buffer: Buffer; filename: string }> {
+  ): Promise<{ buffer: Buffer; filename: string; rangeText: string }> {
     const range = resolveRange(period);
     const k = (key: string): string => t(`owner_booking.report.xls.${key}`);
 
@@ -278,22 +295,29 @@ export class Owner_booking_ReportService {
     }
 
     const fmt = (d: Date): string =>
-      `${String(d.getUTCDate()).padStart(2, '0')}.${String(d.getUTCMonth() + 1).padStart(2, '0')}.${d.getUTCFullYear()}`;
-    const now = new Date(Date.now() + 5 * 3_600_000); // UTC+5 (APP_TZ ga moslang)
+      `${pad(d.getUTCDate())}.${pad(d.getUTCMonth() + 1)}.${d.getUTCFullYear()}`;
+    const now = new Date(Date.now() + 5 * 3_600_000); // UTC+5
+    const rangeText = `${fmt(range.from)} — ${fmt(new Date(range.to.getTime() - 86_400_000))}`;
+    const periodName = t(`owner_booking.report.period.${period}`);
 
     const buffer = await buildBookingsXlsx({
       rows,
       L,
       statusName,
-      periodName: t(`owner_booking.report.period.${period}`),
-      rangeText: `${fmt(range.from)} — ${fmt(new Date(range.to.getTime() - 86_400_000))}`,
-      generatedAt: `${fmt(now)} ${String(now.getUTCHours()).padStart(2, '0')}:${String(now.getUTCMinutes()).padStart(2, '0')}`,
+      periodName,
+      rangeText,
+      generatedAt: `${fmt(now)} ${pad(now.getUTCHours())}:${pad(now.getUTCMinutes())}`,
       monthly: period === 'year',
     });
 
+    const safe = (s: string): string =>
+      s.trim().replace(/[^\p{L}\p{N}-]+/gu, '_');
+    const stamp = `${pad(now.getUTCDate())}-${pad(now.getUTCMonth() + 1)}-${now.getUTCFullYear()}`;
+
     return {
       buffer,
-      filename: `stadionbron_bronlar_${period}_${fmt(now).replace(/\./g, '')}.xlsx`,
+      filename: `${safe(k('file'))}_${safe(periodName)}_${stamp}.xlsx`,
+      rangeText,
     };
   }
 }
