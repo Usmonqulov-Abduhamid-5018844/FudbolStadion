@@ -197,7 +197,6 @@ This time slot is now available for other customers to book.`,
         where: { chat_id: chatId },
         select: { lang: true },
       });
-
       const owner = await this.prisma.owners.findUnique({
         where: { chatID: chatId },
         select: {
