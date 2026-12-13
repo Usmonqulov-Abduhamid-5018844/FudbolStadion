@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { subMonths } from 'date-fns';
 import { I18nService } from 'nestjs-i18n';
 import { BotService } from 'src/bot/bot.service';
 import { MyContext } from 'src/helpers/bot.sesion';
@@ -36,6 +37,7 @@ import {
 import { PaylovService } from 'src/paylov/paylov.service';
 import { canAccessStadion, stadionScope } from 'src/common/actor/actor';
 import { getCancelPolicy } from 'src/helpers/cancel-policy';
+import { PENALTY_POLICY } from 'src/common/constants/penalty.policy';
 
 const TASHKENT_TZ = 'Asia/Tashkent';
 const NEARBY_RADIUS_METERS = 3000;
@@ -151,12 +153,18 @@ export class UsersService {
     };
   }
 
-  private countNoShows(userId: number, stadionId: number): Promise<number> {
+  private async countNoShows(
+    userId: number,
+    stadionId: number,
+  ): Promise<number> {
+    const since = subMonths(new Date(), PENALTY_POLICY.WINDOW_MONTHS);
+
     return this.prisma.booking.count({
       where: {
         user_id: userId,
         stadion_id: stadionId,
-        status: { in: ['NOSHOW', 'REFUNDED'] },
+        status: 'NOSHOW',
+        date: { gte: since },
       },
     });
   }
@@ -884,7 +892,7 @@ export class UsersService {
             total,
             item.check_in,
             lang,
-            paidAt
+            paidAt,
           ),
         },
       });
@@ -2420,12 +2428,13 @@ export class UsersService {
 
       const hasCard = canPayByCard(stadion.payments_type, stadion.owner);
       const noshowCount = await this.countNoShows(user.id, stadion.id);
-      const { penalty, total, hors } = this.utils.calculateTotalPrice(
-        start_time,
-        end_time,
-        stadion.price,
-        noshowCount,
-      );
+      const { penalty, total, hors, forceOnline } =
+        this.utils.calculateTotalPrice(
+          start_time,
+          end_time,
+          stadion.price,
+          noshowCount,
+        );
 
       const cardText = this.t(lang, 'peyments.card');
       const cashText = this.t(lang, 'peyments.cash');
@@ -2445,7 +2454,7 @@ export class UsersService {
       const noshowWarning =
         noshowCount === 1
           ? this.t(lang, 'booking.no_show_warning')
-          : noshowCount >= 2
+          : forceOnline
             ? this.t(lang, 'booking.penalty')
             : '';
 
@@ -2555,11 +2564,11 @@ export class UsersService {
         }
         case 'GIBRID': {
           // 2 va undan ko'p NOSHOW: karta majburiy (karta bo'lmasa naqd, ogohlantirish bilan)
-          if (noshowCount >= 2 && hasCard) {
+          if (forceOnline && hasCard) {
             await startCardFlow(this.t(lang, 'booking.warning'));
             return;
           }
-          if (noshowCount >= 2) {
+          if (forceOnline) {
             await startCashFlow(
               'booking.booking_penalty_notice.message_template',
               {
@@ -2676,12 +2685,20 @@ export class UsersService {
       // Narx va noshow soni callback_data dan EMAS, bazadan olinadi (callback soxtalashtirilishi mumkin)
       const pricePerHour = Number(stadion.price);
       const noshowCount = await this.countNoShows(user.id, stadion.id);
-      const { total, hors } = this.utils.calculateTotalPrice(
+      const { total, hors, forceOnline } = this.utils.calculateTotalPrice(
         start_time,
         end_time,
         pricePerHour,
         noshowCount,
       );
+      if (type === 'cash' && forceOnline) {
+        await this.utils.safeEditOrReply(
+          ctx,
+          this.t(lang, 'booking.online_required'),
+          { inline_keyboard: [this.backButton(lang, 'back_user_Booking')] },
+        );
+        return;
+      }
 
       const dayText = format(date, 'yyyy-MM-dd');
       const startAt = new Date(`${dayText}T${start_time}:00`);
@@ -2690,7 +2707,7 @@ export class UsersService {
       const warning =
         noshowCount === 1
           ? this.t(lang, 'booking.booking_warning.warning')
-          : noshowCount >= 2
+          : forceOnline
             ? this.t(lang, 'booking.penalty')
             : '';
 

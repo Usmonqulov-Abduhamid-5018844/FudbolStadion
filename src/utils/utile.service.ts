@@ -35,6 +35,7 @@ import {
 } from 'src/helpers/interface/enum';
 import { APP_TZ } from 'src/helpers/dateFormat';
 import { getCancelPolicy } from 'src/helpers/cancel-policy';
+import { computePenalty } from 'src/common/constants/penalty.policy';
 
 export interface TimeSlot {
   start: string;
@@ -940,21 +941,17 @@ export class UtilisService implements OnModuleInit {
   ) {
     const { endRel: durationMinutes } = this.normalizeRange(start, end);
     const durationHours = durationMinutes / 60;
+    const price = Math.round(durationHours * pricePerHour);
 
-    let penalty = 0;
-    let total = 0;
-    if (noshowCount >= 2) {
-      penalty = (noshowCount - 1) * 20000;
-      total = durationHours * pricePerHour + penalty;
-    } else {
-      total = durationHours * pricePerHour;
-    }
+    const { penalty, capped, forceOnline } = computePenalty(noshowCount, price);
 
     return {
-      total,
+      total: price + penalty,
       penalty,
-      price: durationHours * pricePerHour,
+      price,
       hors: durationHours,
+      penaltyCapped: capped,
+      forceOnline,
     };
   }
 
