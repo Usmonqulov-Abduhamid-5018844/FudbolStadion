@@ -18,6 +18,7 @@ import { PLAN_LABELS } from 'src/helpers/interface';
 import {
   Admin_menu,
   Admin_owners,
+  Admin_stadions,
   Booking_limit,
   ErrorContext,
   PAYOUT_ICON,
@@ -416,8 +417,8 @@ export class AdminService {
       this.prisma.stadion.findMany({
         where,
         orderBy: { id: 'asc' },
-        skip: (currentPage - 1) * Booking_limit,
-        take: Booking_limit,
+        skip: (currentPage - 1) * Admin_stadions,
+        take: Admin_stadions,
       }),
       this.prisma.stadion.count({ where }),
     ]);
@@ -427,7 +428,7 @@ export class AdminService {
       return;
     }
 
-    const totalPages = Math.ceil(total / Booking_limit);
+    const totalPages = Math.ceil(total / Admin_stadions);
     const rows: InlineKeyboardButton[][] = list.map((s) => [
       {
         text: `🏟 ${s.name.length > 30 ? `${s.name.slice(0, 30)}...` : s.name}`,

@@ -19,7 +19,7 @@
 
     "payment": "💳 Payment settings\n\nYou can choose which payment methods to accept for your stadium.\n\nCustomers can pay using:\n\n💳 Card:\n• Online payment via bank cards\n• Fast and convenient\n\n💵 Cash:\n• Payment on arrival\n\n💳💵 Both:\n• Customer chooses preferred method\n\n⚙️ Important:\n• Card payments require owner card linked\n• Otherwise stadium becomes inactive (working_status = false)\n\n🎯 Proper setup increases customers and convenience.",
 
-    "cancel": "❌ Booking cancellation rules\n\nAs a stadium owner, you can manage bookings.\n\n📌 Cancellation:\n• You can cancel when necessary\n\n⏰ Important:\n• If paid, cancel at least 1 hour before start\n\n💳 Refund:\n• Money is automatically returned\n\n⚠️ Limitation:\n• Less than 1 hour — cannot cancel\n\n📊 Result:\n• Slot becomes available again\n\n🎯 Ensures fairness and order.",
+    "cancel": "❌ Booking cancellation rules\n\nAs a stadium owner, you can manage bookings.\n\n📌 Cancellation:\n• You can cancel when necessary\n\n⏰ Important:\n• If paid, cancel at least 1 hour before start\n\n💳 Refund:\n• Money is automatically returned\n\n⚠️ Limitation:\n• Less than 5 hour — cannot cancel\n\n📊 Result:\n• Slot becomes available again\n\n🎯 Ensures fairness and order.",
 
     "contact": "📞 Contact admin\n\nIf you have issues:\n• Bot not working ❌\n• Settings problems ⚙️\n• Payment questions 💳\n• Suggestions 💡\n\n👉 Contact admin\n\n💬 @Abduhamid_1852",
 
