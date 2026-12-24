@@ -1,10 +1,15 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
-import { Admin_S, AdvertisementStatus, NotificationType } from '@prisma/client';
+import {
+  Admin_S,
+  AdvertisementStatus,
+  Booking_status,
+  NotificationType,
+} from '@prisma/client';
 import { I18nService } from 'nestjs-i18n';
 import { InjectBot } from 'nestjs-telegraf';
+import { buildDailyReport, getReportRanges, Lang, renderDailyReport } from 'src/helpers/daily-report';
 import { formatDate } from 'src/helpers/dateFormat';
-import { buildDailyReport, renderDailyReport } from 'src/helpers/day_state';
 import { NotifikationService } from 'src/notifikation/notifikation.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 import {
@@ -378,16 +383,7 @@ export class CronService {
       // vaqti bilan mos kelmasligi mumkin — server TZ='Asia/Tashkent'
       // qilib sozlanganiga ishonch hosil qiling, aks holda offset
       // qo'lda hisoblanishi kerak.
-      const now = new Date();
-
-      const yesterday = new Date(now);
-      yesterday.setDate(yesterday.getDate() - 1);
-
-      const start = new Date(yesterday);
-      start.setHours(0, 0, 0, 0);
-
-      const end = new Date(yesterday);
-      end.setHours(23, 59, 59, 999);
+      const ranges = getReportRanges();
 
       const owners = await this.prisma.owners.findMany({
         where: {
@@ -403,21 +399,49 @@ export class CronService {
 
       for (const owner of owners) {
         try {
-          const bookings = await this.prisma.booking.findMany({
-            where: {
-              stadion: { owner_id: owner.id },
-              createdAt: { gte: start, lte: end },
-            },
-            include: { stadion: { select: { name: true } } },
-          });
+          const byOwner = { stadion: { owner_id: owner.id } };
 
-          const report = buildDailyReport(bookings);
+          const [bookings, pending, newBookings] = await Promise.all([
+            this.prisma.booking.findMany({
+              where: {
+                ...byOwner,
+                startAt: { gte: ranges.previous, lt: ranges.tomorrow },
+              },
+              select: {
+                startAt: true,
+                total_price: true,
+                status: true,
+                stadion: { select: { id: true, name: true } },
+              },
+            }),
+            this.prisma.booking.count({
+              where: {
+                ...byOwner,
+                status: Booking_status.PENDING,
+                startAt: { gte: ranges.today },
+              },
+            }),
+            this.prisma.booking.count({
+              where: {
+                ...byOwner,
+                createdAt: { gte: ranges.yesterday, lt: ranges.today },
+              },
+            }),
+          ]);
+
+          const report = buildDailyReport(bookings, ranges, {
+            pending,
+            newBookings,
+          });
 
           const session = await this.prisma.sesion.findUnique({
             where: { chat_id: owner.chatID },
           });
 
-          const lang = session?.lang ?? 'uz';
+          const lang: Lang =
+            session?.lang === 'ru' || session?.lang === 'en'
+              ? session.lang
+              : 'uz';
 
           await this.prisma.notification.create({
             data: {
