@@ -65,6 +65,7 @@ import {
   BizType,
   Booking_limit,
   ErrorContext,
+  Owner_notifikations,
   scheduleType,
   TxList,
 } from 'src/helpers/interface/enum';
@@ -4241,14 +4242,14 @@ export class BotUpdate {
     const where = { ownerId, isRead: cfg.isRead };
 
     const total = await this.prisma.notification.count({ where });
-    const totalPages = Math.max(1, Math.ceil(total / Booking_limit));
+    const totalPages = Math.max(1, Math.ceil(total / Owner_notifikations));
     const page = Math.min(Math.max(1, Number(rawPage) || 1), totalPages);
 
     const notifications = await this.prisma.notification.findMany({
       where,
       orderBy: { createdAt: 'desc' },
-      skip: (page - 1) * Booking_limit,
-      take: Booking_limit,
+      skip: (page - 1) * Owner_notifikations,
+      take: Owner_notifikations,
     });
     if (!notifications.length) {
       await this.alertBox(ctx, t(cfg.empty));
