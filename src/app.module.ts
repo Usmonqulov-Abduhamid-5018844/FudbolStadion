@@ -26,6 +26,7 @@ import { ActorModule } from './common/actor/actor.module';
 import { ActorService } from './common/actor/actor.service';
 import { ActorMiddleware } from './bot/middlewares/actor.middleware';
 import { ManagersModule } from './managers/managers.module';
+import { SupportModule } from './support/support.module';
 
 @Module({
   controllers: [AppController],
@@ -81,6 +82,7 @@ import { ManagersModule } from './managers/managers.module';
     PaylovModule,
     AlertModule,
     FiscalModule,
+    SupportModule,
   ],
 })
 export class AppModule {}

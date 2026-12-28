@@ -2,13 +2,19 @@ import { Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import {
   Admin_S,
+  AdvertisementMessageStatus,
   AdvertisementStatus,
   Booking_status,
   NotificationType,
 } from '@prisma/client';
 import { I18nService } from 'nestjs-i18n';
 import { InjectBot } from 'nestjs-telegraf';
-import { buildDailyReport, getReportRanges, Lang, renderDailyReport } from 'src/helpers/daily-report';
+import {
+  buildDailyReport,
+  getReportRanges,
+  Lang,
+  renderDailyReport,
+} from 'src/helpers/daily-report';
 import { formatDate } from 'src/helpers/dateFormat';
 import { NotifikationService } from 'src/notifikation/notifikation.service';
 import { PrismaService } from 'src/prisma/prisma.service';
@@ -474,23 +480,75 @@ export class CronService {
     }
   }
 
-  @Cron(CronExpression.EVERY_MINUTE, { timeZone: 'Asia/Tashkent' })
+  @Cron(CronExpression.EVERY_MINUTE, {
+    timeZone: 'Asia/Tashkent',
+  })
   async advertisement_expired() {
     try {
       const now = new Date();
 
+      // Muddati tugagan reklamalarni EXPIRED qilish
       const { count } = await this.prisma.advertisement.updateMany({
         where: {
           status: AdvertisementStatus.ACTIVE,
           expiresAt: { lte: now },
         },
-        data: { status: AdvertisementStatus.EXPIRED },
+        data: {
+          status: AdvertisementStatus.EXPIRED,
+        },
       });
 
       if (count > 0) {
-        this.logger.log(
-          `advertisement_expired: ${count} ta reklama EXPIRED qilindi`,
-        );
+        this.logger.log(`${count} ta reklama EXPIRED qilindi`);
+      }
+
+      // Muddati tugagan reklamalar xabarlarini olish
+      const messages = await this.prisma.advertisementMessage.findMany({
+        where: {
+          advertisement: {
+            expiresAt: { lte: now },
+          },
+          status: {
+            in: [
+              AdvertisementMessageStatus.SENT,
+              AdvertisementMessageStatus.DELETE_FAILED,
+            ],
+          },
+          deleteAttempts: { lt: 3 },
+        },
+      });
+
+      for (const message of messages) {
+        try {
+          await this.bot.telegram.deleteMessage(
+            Number(message.chatId),
+            message.messageId,
+          );
+
+          await this.prisma.advertisementMessage.update({
+            where: { id: message.id },
+            data: {
+              status: AdvertisementMessageStatus.DELETED,
+              deletedAt: now,
+              deleteAttempts: { increment: 1 },
+            },
+          });
+
+          this.logger.log(`Reklama xabari o'chirildi: ${message.messageId}`);
+        } catch (error) {
+          await this.prisma.advertisementMessage.update({
+            where: { id: message.id },
+            data: {
+              status: AdvertisementMessageStatus.DELETE_FAILED,
+              deleteAttempts: { increment: 1 },
+            },
+          });
+
+          this.logger.error(
+            `Reklama xabarini o'chirishda xatolik: ${message.messageId}`,
+            error,
+          );
+        }
       }
     } catch (error) {
       this.logger.error('advertisement_expired xatolik', error);
@@ -552,18 +610,29 @@ ${advertisement.description}
 
       for (const channelId of this.channels) {
         try {
-          if (advertisement.image) {
-            await this.bot.telegram.sendPhoto(channelId, advertisement.image, {
-              caption,
-              parse_mode: 'HTML',
-              reply_markup,
-            });
-          } else {
-            await this.bot.telegram.sendMessage(channelId, caption, {
-              parse_mode: 'HTML',
-              reply_markup,
-            });
-          }
+          const message = advertisement.image
+            ? await this.bot.telegram.sendPhoto(
+                channelId,
+                advertisement.image,
+                {
+                  caption,
+                  parse_mode: 'HTML',
+                  reply_markup,
+                },
+              )
+            : await this.bot.telegram.sendMessage(channelId, caption, {
+                parse_mode: 'HTML',
+                reply_markup,
+              });
+
+          // Yuborilgan xabar ma'lumotlarini saqlash
+          await this.prisma.advertisementMessage.create({
+            data: {
+              advertisementId: advertisement.id,
+              chatId: String(message.chat.id),
+              messageId: message.message_id,
+            },
+          });
 
           successCount++;
         } catch (error) {
@@ -576,7 +645,9 @@ ${advertisement.description}
           where: { id: advertisement.id },
           data: {
             lastSentAt: now,
-            channelSentCount: { increment: successCount },
+            channelSentCount: {
+              increment: successCount,
+            },
           },
         });
       }

@@ -402,7 +402,8 @@ model Advertisement {
   lastSentAt DateTime?
 
   expiresAt DateTime
-  status    AdvertisementStatus @default(PENDING)
+  status    AdvertisementStatus    @default(PENDING)
+  messages  AdvertisementMessage[]
 
   clicks    AdvertisementClick[]
   createdAt DateTime             @default(now())
@@ -410,6 +411,32 @@ model Advertisement {
   @@index([ownerId])
   @@index([stadionId])
   @@index([status])
+}
+
+model AdvertisementMessage {
+  id Int @id @default(autoincrement())
+
+  advertisementId Int
+  advertisement   Advertisement @relation(fields: [advertisementId], references: [id], onDelete: Cascade)
+
+  chatId    String
+  messageId Int
+
+  deleteAttempts Int @default(0)
+  sentAt    DateTime  @default(now())
+  deletedAt DateTime?
+
+  status AdvertisementMessageStatus @default(SENT)
+
+  @@unique([chatId, messageId])
+  @@index([advertisementId])
+  @@index([status])
+}
+
+enum AdvertisementMessageStatus {
+  SENT
+  DELETED
+  DELETE_FAILED
 }
 
 model AdvertisementClick {
