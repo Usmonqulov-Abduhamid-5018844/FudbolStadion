@@ -1,14 +1,14 @@
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  OnModuleDestroy,
+  OnModuleInit,
+} from '@nestjs/common';
 import { Markup, session, Telegraf, TelegramError } from 'telegraf';
 import { INITIAL_SESSION } from '../helpers/interface';
 import { MyContext } from 'src/helpers/bot.sesion';
 import { ErrorContext } from 'src/helpers/interface/enum';
 import { UtilisService } from 'src/utils/utile.service';
-
-
-
-// Faqat botning o'zi yuborgan "javob yozing" xabaridan ID o'qiymiz
-const PROMPT_RE = /^Javobingizni yozing[^\n]*\n#reply_(\d+)_(\d+)$/;
 
 const escapeHtml = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -19,8 +19,10 @@ export class SupportService implements OnModuleInit, OnModuleDestroy {
 
   private bot?: Telegraf<MyContext>;
 
-  constructor(private readonly utils: UtilisService) {}
+  // adminId -> javob kutayotgan userId
+  private readonly pendingReplies = new Map<number, string>();
 
+  constructor(private readonly utils: UtilisService) {}
 
   onModuleInit() {
     const token = process.env.SUPPORT_BOT_TOKEN;
@@ -30,10 +32,13 @@ export class SupportService implements OnModuleInit, OnModuleDestroy {
     }
 
     const bot = new Telegraf<MyContext>(token);
-    bot.use(session({ defaultSession: () => structuredClone(INITIAL_SESSION) }));
+    bot.use(
+      session({ defaultSession: () => structuredClone(INITIAL_SESSION) }),
+    );
 
     bot.start((ctx) => this.start(ctx));
     bot.action(/^sup:(\d+):(\d+)$/, (ctx) => this.replyButton(ctx));
+    bot.action('supCancel', (ctx) => this.cancelReply(ctx));
     // errorFunction qo'shadigan "orqaga" tugmasi uchun
     bot.action('errorBack_1', async (ctx) => {
       await ctx.answerCbQuery().catch(() => {});
@@ -58,7 +63,14 @@ export class SupportService implements OnModuleInit, OnModuleDestroy {
   // .env dagi ADMIN_CHAT_ID va SUPPER_ADMIN (vergul bilan bir nechta ID ham bo'ladi)
   private getAdminIds(): string[] {
     const raw = `${process.env.ADMIN_CHAT_ID ?? ''},${process.env.SUPPER_ADMIN ?? ''}`;
-    return [...new Set(raw.split(',').map((id) => id.trim()).filter(Boolean))];
+    return [
+      ...new Set(
+        raw
+          .split(',')
+          .map((id) => id.trim())
+          .filter(Boolean),
+      ),
+    ];
   }
 
   private isAdmin(id?: number): boolean {
@@ -67,6 +79,7 @@ export class SupportService implements OnModuleInit, OnModuleDestroy {
 
   async start(ctx: MyContext) {
     try {
+      if (ctx.from) this.pendingReplies.delete(ctx.from.id);
       await ctx.reply(
         this.isAdmin(ctx.from?.id)
           ? '✅ Siz adminsiz. Foydalanuvchilar murojaati shu yerga keladi.'
@@ -85,7 +98,11 @@ export class SupportService implements OnModuleInit, OnModuleDestroy {
       if (fromAdmin) await this.replyToUser(ctx);
       else await this.sendToAdmins(ctx);
     } catch (error) {
-      await this.utils.errorFunction(ctx, error, fromAdmin ? ErrorContext.ADMIN : ErrorContext.USER);
+      await this.utils.errorFunction(
+        ctx,
+        error,
+        fromAdmin ? ErrorContext.ADMIN : ErrorContext.USER,
+      );
     }
   }
 
@@ -96,11 +113,26 @@ export class SupportService implements OnModuleInit, OnModuleDestroy {
         await ctx.answerCbQuery('⛔ Ruxsat yo‘q');
         return;
       }
-      const [, userId, messageId] = (ctx as MyContext & { match: RegExpExecArray }).match;
+      const [, userId] = (ctx as MyContext & { match: RegExpExecArray }).match;
+      this.pendingReplies.set(ctx.from!.id, userId);
+
       await ctx.answerCbQuery();
-      await ctx.reply(`Javobingizni yozing 👇\n#reply_${userId}_${messageId}`, {
-        reply_markup: { force_reply: true },
-      });
+      await ctx.reply(
+        `✍️ #u${userId} uchun javobingizni yozing.`,
+        Markup.inlineKeyboard([
+          Markup.button.callback('❌ Bekor qilish', 'supCancel'),
+        ]),
+      );
+    } catch (error) {
+      await this.utils.errorFunction(ctx, error, ErrorContext.ADMIN);
+    }
+  }
+
+  async cancelReply(ctx: MyContext) {
+    try {
+      if (ctx.from) this.pendingReplies.delete(ctx.from.id);
+      await ctx.answerCbQuery('Bekor qilindi');
+      await ctx.deleteMessage().catch(() => {});
     } catch (error) {
       await this.utils.errorFunction(ctx, error, ErrorContext.ADMIN);
     }
@@ -122,12 +154,19 @@ export class SupportService implements OnModuleInit, OnModuleDestroy {
     const results = await Promise.allSettled(
       adminIds.map(async (adminId) => {
         // forward - matn, rasm, ovoz, video hammasi boradi
-        const forwarded = await ctx.telegram.forwardMessage(adminId, from.id, message.message_id);
+        const forwarded = await ctx.telegram.forwardMessage(
+          adminId,
+          from.id,
+          message.message_id,
+        );
         await ctx.telegram.sendMessage(adminId, info, {
           parse_mode: 'HTML',
           reply_parameters: { message_id: forwarded.message_id },
           ...Markup.inlineKeyboard([
-            Markup.button.callback('✍️ Javob yozish', `sup:${from.id}:${message.message_id}`),
+            Markup.button.callback(
+              '✍️ Javob yozish',
+              `sup:${from.id}:${message.message_id}`,
+            ),
           ]),
         });
       }),
@@ -135,55 +174,60 @@ export class SupportService implements OnModuleInit, OnModuleDestroy {
 
     results.forEach((result, i) => {
       if (result.status === 'rejected') {
-        this.logger.warn(`Admin ${adminIds[i]} ga yuborilmadi: ${result.reason}`);
+        this.logger.warn(
+          `Admin ${adminIds[i]} ga yuborilmadi: ${result.reason}`,
+        );
       }
     });
 
-    const delivered = results.some((result) => result.status === 'fulfilled');
-    await ctx.reply(
-      delivered
-        ? '✅ Xabaringiz adminlarga yuborildi. Javob shu yerga keladi.'
-        : '❌ Xabar yuborilmadi. Birozdan so‘ng qayta urinib ko‘ring.',
-    );
+    results.some((result) => result.status === 'fulfilled');
   }
 
   private async replyToUser(ctx: MyContext) {
     const message = ctx.message!;
-    const prompt = 'reply_to_message' in message ? message.reply_to_message : undefined;
+    if ('text' in message && message.text.startsWith('/')) return;
 
-    // forward qilingan (userdan kelgan) xabardan ID o'qilmaydi - soxtalashtirib bo'lmaydi
-    const match =
-      prompt && prompt.from?.id === ctx.botInfo.id && !('forward_origin' in prompt) && 'text' in prompt
-        ? PROMPT_RE.exec(prompt.text)
-        : null;
-
-    if (!match) {
-      await ctx.reply('Javob berish uchun murojaat ostidagi «✍️ Javob yozish» tugmasini bosing.');
+    const adminId = ctx.from!.id;
+    const userId = this.pendingReplies.get(adminId);
+    if (!userId) {
+      await ctx.reply(
+        'Javob berish uchun murojaat ostidagi «✍️ Javob yozish» tugmasini bosing.',
+      );
       return;
     }
+    // yuborishdan oldin o'chiriladi: ketma-ket kelgan xabarlar ikki marta ketmaydi
+    this.pendingReplies.delete(adminId);
 
-    const [, userId, messageId] = match;
     try {
-      // userning o'z savoliga "reply" bo'lib boradi
-      await ctx.telegram.copyMessage(userId, message.chat.id, message.message_id, {
-        reply_parameters: { message_id: Number(messageId), allow_sending_without_reply: true },
-      });
+      // oddiy xabar bo'lib boradi, userning matni qo'shilmaydi
+      await ctx.telegram.copyMessage(
+        userId,
+        message.chat.id,
+        message.message_id,
+      );
     } catch (error) {
       if (error instanceof TelegramError && error.code === 403) {
-        await ctx.reply('⚠️ Foydalanuvchi botni bloklagan, javob yetib bormadi.');
+        await ctx.reply(
+          '⚠️ Foydalanuvchi botni bloklagan, javob yetib bormadi.',
+        );
         return;
       }
+      // qayta yuborish mumkin bo'lishi uchun
+      this.pendingReplies.set(adminId, userId);
       throw error;
     }
-
-    await ctx.reply('✅ Javob yuborildi.');
 
     // boshqa adminlar qayta javob yozib o'tirmasligi uchun
     const adminName = ctx.from!.first_name;
     await Promise.allSettled(
       this.getAdminIds()
-        .filter((id) => id !== String(ctx.from!.id))
-        .map((id) => ctx.telegram.sendMessage(id, `ℹ️ ${adminName} #u${userId} murojaatiga javob berdi.`)),
+        .filter((id) => id !== String(adminId))
+        .map((id) =>
+          ctx.telegram.sendMessage(
+            id,
+            `ℹ️ ${adminName} #u${userId} murojaatiga javob berdi.`,
+          ),
+        ),
     );
   }
 }
