@@ -26,7 +26,7 @@
   },
 
   "owner": {
-    "title": "👤 <b>Ownerlarni boshqarish</b>\n\nKerakli bo'limni tanlang 👇",
+    "title": "👤 <b>Stadion egalarini boshqarish</b>\n\nKerakli bo'limni tanlang 👇",
     "pending": "⏳ Kutilayotganlar ({count})",
     "active": "🟢 Faol ownerlar ({count})",
     "blocked": "🔴 Bloklangan ownerlar ({count})",
@@ -162,7 +162,7 @@
     "history": {
       "empty": "📜 Premium tarixi mavjud emas.\n\nOwner uchun hali Premium tarixi yaratilmagan.",
       "title": "📜 <b>Premium tarixi</b>\n\n{history}",
-      "item": "<b>{index}.</b>\n\n📦 <b>Tarif:</b> {plan}\n\n🎯 <b>Sababi:</b> {reason}\n\n📅 <b>Boshlangan:</b> {startDate}\n\n⏳ <b>Tugagan:</b> {endDate}\n\n💰 <b>Summa:</b> {amount}\n\n💳 <b>To'lov:</b> {provider}"
+      "item": "<b>{index}.</b>\n\n📦 <b>Tarif:</b> {plan}\n\n🎯 <b>Sababi:</b> {reason}\n\n📅 <b>Boshlangan:</b> {startDate}\n\n⏳ <b>Tugash sanasi:</b> {endDate}\n\n💰 <b>Summa:</b> {amount}\n\n💳 <b>To'lov:</b> {provider}"
     },
     "provider": {
       "admin": "Admin tomonidan berilgan",
@@ -170,7 +170,7 @@
     }
   },
   "gift": {
-    "title": "🎁 <b>Premium sovg'a qilish</b>\n\nPremium berish sababini quyidagi variantlardan birini tanlang 👇",
+    "title": "🎁 <b>Premium sovg'a qilish</b>\n\nPremium berish sababini quyidagi variantlardan tanlang 👇",
     "duration": {
       "title": "🎁 Premium muddatini tanlang",
       "week_1": "⭐ 1 hafta",

@@ -11,7 +11,7 @@
     "q": "Last 3 months",
     "y": "This year"
   },
-  "pl": { "d": "Day", "w": "Week", "m": "Month", "q": "3 mo", "y": "Year" },
+  "pl": { "d": "Today", "w": "Week", "m": "Month", "q": "3 mo", "y": "Year" },
   "title": {
     "o": "📊 <b>Report</b>",
     "s": "🏟 <b>By stadium</b> <i>(UZS)</i>",
@@ -21,7 +21,7 @@
     "c": "👥 <b>Customers</b>",
     "r": "↩️ <b>Refunds</b>"
   },
-  "overview": "━━━━━━━━━━━━━━━\n💰 <b>Revenue</b>\n<b>{revenue}</b> UZS\n{change} · previous period: {prev} UZS\n{net}━━━━━━━━━━━━━━━\n✅ Payments: <b>{count}</b>\n📈 Average check: <b>{avg}</b> UZS\n↩️ Refunded: <b>{refCount}</b> · {refSum} UZS\n━━━━━━━━━━━━━━━\n<i>Online payments only, by payment date.</i>",
+  "overview": "━━━━━━━━━━━━━━━\n💰 <b>Revenue</b>\n<b>{revenue}</b> UZS\n{change} · previous period: {prev} UZS\n{net}━━━━━━━━━━━━━━━\n✅ Payments: <b>{count}</b>\n📈 Average payment: <b>{avg}</b> UZS\n↩️ Refunded: <b>{refCount}</b> · {refSum} UZS\n━━━━━━━━━━━━━━━\n<i>Online payments only, by payment date.</i>",
   "net_block": "\n💵 <b>You receive</b>\n<b>{net}</b> UZS\n\n",
   "sec": {
     "s": "🏟 Stadiums",
@@ -44,11 +44,11 @@
     "6": "Sa"
   },
   "best_day": "🔥 Best: <b>{label}</b> · {sum} UZS",
-  "hours_best": "🔥 Busiest: <b>{hour}</b> · {count} bookings",
-  "hours_quiet": "💤 Quietest: <b>{hour}</b> · {count} bookings",
+  "hours_best": "🔥 Busiest: <b>{hour}</b> · bookings: {count}",
+  "hours_quiet": "💤 Quietest: <b>{hour}</b> · bookings: {count}",
   "hours_wd": "<b>Weekdays</b> (bookings)",
   "hours_list": "<b>Hours</b> (bookings)",
-  "methods_total": "Total: <b>{count}</b> payments",
+  "methods_total": "Total payments: <b>{count}</b>",
   "customers": "👥 Total: <b>{total}</b>\n🆕 New: <b>{fresh}</b>\n🔁 Returning: <b>{back}</b> ({rate}%)\n\n🏆 <b>Most active customers</b> <i>(UZS)</i>",
   "times": "x",
   "refunds": "↩️ Count: <b>{count}</b>\n💸 Refunded to customers: <b>{back}</b> UZS\n🛡 Retained: <b>{kept}</b> UZS\n<i>Cancellation compensation</i>",
@@ -70,7 +70,7 @@
     "mRevenue": "Revenue (UZS)",
     "mNet": "You receive (UZS)",
     "mCount": "Number of payments",
-    "mAvg": "Average check (UZS)",
+    "mAvg": "Average payment (UZS)",
     "mRefCount": "Number of refunds",
     "mRefSum": "Refunded to customers (UZS)",
     "mKept": "Retained (UZS)",

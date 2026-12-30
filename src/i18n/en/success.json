@@ -4,10 +4,11 @@
   "edit": "✏️ Edit",
   "add": "➕ Add",
 
-  "user_checked_in": "✅ <b>The customer has arrived at the stadium</b>\n\n🏟 Stadium: <b>{{stadium}}</b>\n👤 Customer: <b>{{user}}</b>\n📅 Date: <b>{{date}}</b>\n⏰ Time: <b>{{time}}</b>\n\nBooking successfully confirmed.",
+  "user_checked_in": "✅ <b>The customer has arrived at the stadium</b>\n\n🏟 Stadium: <b>{stadium}</b>\n👤 Customer: <b>{user}</b>\n📅 Date: <b>{date}</b>\n⏰ Time: <b>{time}</b>\n\nBooking confirmed successfully.",
 
-  "stadium_name_updated": "✅ Stadium name has been successfully updated",
+  "stadium_name_updated": "✅ Your stadium name has been changed successfully",
 
   "max_players_updated": "✅ Maximum number of players has been updated",
-  "mini_stadium_created": "🎉 {count} mini stadium(s) created"
+
+  "mini_stadium_created": "🎉 Mini stadiums created: {count}"
 }

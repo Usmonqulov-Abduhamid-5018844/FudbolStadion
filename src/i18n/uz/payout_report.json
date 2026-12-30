@@ -1,5 +1,5 @@
 {
-  "no_access": "⛔ Bu bo'lim faqat online to'lov ulangan stadion egalari uchun.",
+  "no_access": "⛔ Bu bo'lim faqat onlayn to'lov ulangan stadion egalari uchun.",
   "wait": "⏳ Iltimos, biroz kuting va qayta urinib ko'ring.",
   "empty": "📭 Bu davrda ma'lumot yo'q.",
   "head": "{title}\n🗓 <b>{period}</b> · {range}{stadion}",
@@ -16,12 +16,12 @@
     "o": "📊 <b>Hisobot</b>",
     "s": "🏟 <b>Stadionlar bo'yicha</b> <i>(so'm)</i>",
     "d": "📅 <b>Davrlar bo'yicha</b> <i>(so'm)</i>",
-    "h": "⏰ <b>Band vaqtlar</b>",
+    "h": "⏰ <b>Band soatlar</b>",
     "m": "💳 <b>To'lov usullari</b>",
     "c": "👥 <b>Mijozlar</b>",
     "r": "↩️ <b>Qaytarishlar</b>"
   },
-  "overview": "━━━━━━━━━━━━━━━\n💰 <b>Tushum</b>\n<b>{revenue}</b> so'm\n{change} · o'tgan davr: {prev} so'm\n{net}━━━━━━━━━━━━━━━\n✅ To'lovlar: <b>{count}</b> ta\n📈 O'rtacha chek: <b>{avg}</b> so'm\n↩️ Qaytarilgan: <b>{refCount}</b> ta · {refSum} so'm\n━━━━━━━━━━━━━━━\n<i>Faqat online to'lovlar, to'lov sanasi bo'yicha.</i>",
+  "overview": "━━━━━━━━━━━━━━━\n💰 <b>Tushum</b>\n<b>{revenue}</b> so'm\n{change} · o'tgan davr: {prev} so'm\n{net}━━━━━━━━━━━━━━━\n✅ To'lovlar: <b>{count}</b> ta\n📈 O'rtacha chek: <b>{avg}</b> so'm\n↩️ Qaytarilgan: <b>{refCount}</b> ta · {refSum} so'm\n━━━━━━━━━━━━━━━\n<i>Faqat onlayn to'lovlar, to'lov sanasi bo'yicha.</i>",
   "net_block": "\n💵 <b>Sizga tushadigan</b>\n<b>{net}</b> so'm\n\n",
   "sec": {
     "s": "🏟 Stadionlar",

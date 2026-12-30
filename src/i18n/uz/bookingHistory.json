@@ -16,7 +16,7 @@
     "check_in": "🟢 Kelgan",
     "refunded": "💰 Qaytarilgan",
     "retained": "⚠️ Ushlab qolingan",
-    "refund_in_progress": "🔄 Qaytarma jarayonda, natija tez orada aniqlanadi"
+    "refund_in_progress": "🔄 Qaytarim jarayonda, natija tez orada aniqlanadi"
   },
 
   "booking_status": {
@@ -27,7 +27,7 @@
     "confirmed": "📌 Tasdiqlangan",
     "paid": "💳 To‘langan",
     "pending": "⏳ Kutilmoqda",
-    "refund_pending": "🔄 Qaytarma jarayonda"
+    "refund_pending": "🔄 Qaytarim jarayonda"
   },
   "time_expired": "⏰ Ushbu bron vaqti tugagan"
 }

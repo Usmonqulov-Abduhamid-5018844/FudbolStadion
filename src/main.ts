@@ -7,6 +7,7 @@ const Port = process.env.PORT || 5000;
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   app.useStaticAssets(join(__dirname, '..', 'public'));
+  app.enableShutdownHooks()
   await app.listen(Port, () => {
     console.log(`Server started on Port ${Port}`);
   });

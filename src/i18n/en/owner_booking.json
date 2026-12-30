@@ -19,7 +19,7 @@
   },
 
   "check_in": "✅ <b>Customer has arrived</b>",
-  "not_check_in": "⏳ <b>The client did not arrive</b>",
+  "not_check_in": "⏳ <b>Customer has not arrived</b>",
 
   "buttons": {
     "detail": "📄 Details",
@@ -29,35 +29,34 @@
     "confirm_cancel": "🛑 Yes, cancel"
   },
 
-  "no_active": "📭 No active bookings found.\n\n💡 You will see new bookings here once they appear.",
+  "no_active": "📭 No active bookings found.\n\n💡 New bookings will appear here when they become available.",
   "no_pending": "📭 No pending bookings.\n\n💡 New requests will appear here.",
-  "no_today": "📭 No bookings found for today.\n\n💡 There are currently no bookings.",
-  "no_tomorrow": "📭 No bookings found for tomorrow.\n\n💡 There are currently no bookings.",
+  "no_today": "📭 No bookings found for today.\n\n💡 There are currently no bookings for today.",
+  "no_tomorrow": "📭 No bookings found for tomorrow.\n\n💡 There are currently no bookings for tomorrow.",
   "no_upcoming": "📭 No upcoming bookings found.\n\n💡 There are no bookings in the next 5 hours.",
-  "no_now": "📭 No active matches right now.\n\n💡 There are currently no ongoing games.",
+  "no_now": "📭 No ongoing bookings right now.\n\n💡 There are currently no games in progress.",
   "no_cancelled": "📭 No cancelled bookings found.\n\n💡 There are currently no cancelled bookings.",
 
   "no_PENDING": "📭 No pending bookings.\n\n💡 New requests will appear here.",
-  "no_CONFIRMED": "📭 No confirmed bookings.\n\n💡 Confirmed bookings will appear here.",
-  "no_PAID": "📭 No paid bookings.\n\n💡 Paid bookings will appear here.",
-  "no_COMPLETED": "📭 No completed bookings.\n\n💡 Completed bookings will appear here.",
-  "no_CANCELED": "📭 No canceled bookings.\n\n💡 Canceled bookings will appear here.",
-  "no_NOSHOW": "📭 No no-show bookings.\n\n💡 No-show bookings will appear here.",
-  "no_REFUNDED": "📭 No refunded bookings.\n\n💡 Refunded payments will appear here.",
+  "no_CONFIRMED": "📭 No confirmed bookings found.\n\n💡 Confirmed bookings will appear here.",
+  "no_PAID": "📭 No paid bookings found.\n\n💡 Paid bookings will appear here.",
+  "no_COMPLETED": "📭 No completed bookings found.\n\n💡 Completed bookings will appear here.",
+  "no_CANCELED": "📭 No cancelled bookings found.\n\n💡 Cancelled bookings will appear here.",
+  "no_NOSHOW": "📭 No no-show bookings found.\n\n💡 Bookings where customers did not arrive will appear here.",
+  "no_REFUNDED": "📭 No refunded bookings found.\n\n💡 Refunded bookings will appear here.",
 
   "booking": {
     "confirm_check_in": "❗️Are you sure you want to confirm that the customer has arrived at the stadium?\n\n⚠️ This action cannot be undone.",
     "confirm_yes": "✅ Yes, confirm",
-    "confirm_success": "✅ Successfully confirmed.",
+    "confirm_success": "✅ Customer arrival confirmed successfully.",
 
     "confirm_cancel": "❗️Are you sure you want to cancel this booking?\n\n⚠️ This action cannot be undone.",
-
-    "cancel_success": "✅ Booking successfully canceled."
+    "cancel_success": "✅ Booking cancelled successfully."
   },
 
-  "details": "📌 <b>Booking Details</b>\n\n🆔 <b>ID:</b> {id}\n\n📅 <b>Date:</b> {date}\n\n⏰ <b>Time:</b> {time}\n\n🏟 <b>Stadium:</b> {stadium}\n\n📍 <b>Region:</b> {region}\n\n👤 <b>User:</b> {user}\n\n📌 <b>Status:</b> {status}\n\n{check_in}",
+  "details": "📌 <b>Booking Details</b>\n\n🆔 <b>ID:</b> {id}\n\n📅 <b>Date:</b> {date}\n\n⏰ <b>Time:</b> {time}\n\n🏟 <b>Stadium:</b> {stadium}\n\n📍 <b>Region:</b> {region}\n\n👤 <b>Customer:</b> {user}\n\n📌 <b>Status:</b> {status}\n\n{check_in}",
 
-  "full_details": "<b>📄 Booking Information</b>\n\n🆔 <b>ID:</b> {id}\n\n🏟 <b>Stadium:</b> {stadium}\n\n📍 <b>Region:</b> {region}\n\n📅 <b>Date:</b> {date}\n\n🕒 <b>Time:</b> {time}\n\n⏱ <b>Status:</b> {time_left}\n\n👤 <b>User:</b> {user}\n\n📞 <b>Phone:</b> {phone}\n\n{username}\n\n💰 <b>Price:</b> {price} UZS\n\n💳 <b>Payment:</b> {payment}\n\n📌 <b>Status:</b> {status}\n\n🕓 <b>Created at:</b> {created_at}\n\n{check_in}",
+  "full_details": "<b>📄 Detailed Booking Information</b>\n\n🆔 <b>ID:</b> {id}\n\n🏟 <b>Stadium:</b> {stadium}\n\n📍 <b>Region:</b> {region}\n\n📅 <b>Date:</b> {date}\n\n🕒 <b>Time:</b> {time}\n\n⏱ <b>Time remaining:</b> {time_left}\n\n👤 <b>Customer:</b> {user}\n\n📞 <b>Phone:</b> {phone}\n\n{username}\n\n💰 <b>Price:</b> {price} UZS\n\n💳 <b>Payment:</b> {payment}\n\n📌 <b>Status:</b> {status}\n\n🕓 <b>Created at:</b> {created_at}\n\n{check_in}",
 
   "by_stadion": {
     "title": "📊 Choose one of the options below to filter bookings:",
@@ -67,47 +66,47 @@
   },
   "filter_by_status": "📊 Select a status:",
 
-  "filterData": "📅 Enter the date\n\n📝 Correct format: 16.05.2026",
+  "filterData": "📅 Enter a date\n\n📝 Correct format: 16.05.2026",
 
   "invalid_format": "⚠️ Invalid date format.\n\n📌 Correct format: 15.05.2026",
   "invalid_date": "⚠️ This date does not exist.",
-  "out_of_range": "⚠️ Date must be between 2026 and 2060.",
-  "no_bookings": "📭 No bookings found for this date.",
+  "out_of_range": "⚠️ The date must be between 2026 and 2060.",
+  "no_bookings": "📭 No bookings found for the selected date.",
 
   "stadion": {
-    "select": "🏟 Choose one of the stadiums"
+    "select": "🏟 Select one of the stadiums"
   },
 
   "booking_filter": {
-    "title": "📊 Filter bookings",
-    "seven_days": "📅 Last 7 days",
-    "thirty_days": "📆 Last 30 days",
-    "active": "🟢 Active bookings",
+    "title": "📊 Filter Bookings",
+    "seven_days": "📅 Last 7 Days",
+    "thirty_days": "📆 Last 30 Days",
+    "active": "🟢 Active Bookings",
     "all": "📋 All"
   },
 
   "not_found_7days": "📭 No bookings found in the last 7 days.",
   "not_found_30days": "📭 No bookings found in the last 30 days.",
-  "not_found_active": "📭 No active bookings at the moment.",
+  "not_found_active": "📭 There are currently no active bookings.",
   "not_found_allFilter": "📭 No bookings available yet.",
 
-  "not_found_stadium_bookings": "📭 There are no bookings for this stadium yet.",
+  "not_found_stadium_bookings": "📭 There are currently no bookings for this stadium.",
 
-  "owner_stats.message": "📊 <b>Overall statistics</b>\n\n🏟 <b>Stadiums:</b> {stadionCount}\n📦 <b>Total bookings:</b> {totalCount}\n\n🟢 <b>Active:</b> {activeBookings}\n🔴 <b>Completed:</b> {endedBookings}\n❌ <b>Cancelled:</b> {cancelBookings}\n\n💰 <b>Revenue:</b> {revenue} UZS\n{growth}\n\n📈 <b>Last 7 days:</b>\n{chart}",
+  "owner_stats.message": "📊 <b>Overall Statistics</b>\n\n🏟 <b>Stadiums:</b> {stadionCount}\n📦 <b>Total Bookings:</b> {totalCount}\n\n🟢 <b>Active:</b> {activeBookings}\n🔴 <b>Completed:</b> {endedBookings}\n❌ <b>Cancelled:</b> {cancelBookings}\n\n💰 <b>Revenue:</b> {revenue} UZS\n{growth}\n\n📈 <b>Last 7 Days:</b>\n{chart}",
 
   "growth_increase": "📈 +{value}% increase",
   "growth_decrease": "📉 {value}% decrease",
   "growth_no_change": "➖ No change",
 
-  "stats_not_enough_data": "📊 There isn’t enough data to show statistics yet. Please wait a bit 😊",
+  "stats_not_enough_data": "📊 There isn’t enough data to display statistics yet. Please try again later 😊",
 
   "unit_count": "items",
 
-  "search_by_user": "🔍 Booking search section\n\nHere you can easily find bookings by client name, phone number, or booking ID 📋\n\n👉 Please enter the booking details you are looking for 😊",
+  "search_by_user": "🔍 Booking Search\n\nYou can easily find bookings by customer name, phone number, or booking ID here 📋\n\n👉 Enter the details of the booking you are looking for 😊",
 
-  "no_results": "❌ No bookings found\n\n🔍 Please check and enter a correct name, phone number, or booking ID",
+  "no_results": "❌ No bookings found.\n\n🔍 Please check the customer name, phone number, or booking ID and try again.",
 
-  "search_empty_input": "⚠️ No input provided. Please enter a name, phone number, or booking ID",
+  "search_empty_input": "⚠️ No search information provided. Please enter a name, phone number, or booking ID.",
 
   "report": {
     "period": {
@@ -116,46 +115,46 @@
       "month": "30 days",
       "year": "12 months"
     },
-    "no_data": "No data for this period.",
-    "btn_excel": "📥 Download Excel",
-    "message": "📊 Report: {period}\n📅 {from} — {to}\n\n📌 Overview\n🗂 Total bookings: {total}\n✅ Completed: {completed}\n⏳ Active: {active}\n❌ Cancelled/rejected: {cancelled} ({cancelRate}%)\n\n💰 Finance\nRevenue: {revenue}\nExpected revenue: {pendingRevenue}\nAverage check: {avgCheck}\n\n📈 Vs previous period\nCompleted bookings: {growthBookings}\nRevenue: {growthRevenue}\n\n🏟 Stadiums\n{stadions}\n\n🕒 Busiest time slots\n{slots}\n\n👥 Customers\nUnique: {unique} | Returning: {repeat}\n{topCustomers}\n\n📆 Dynamics\n{chart}",
+    "no_data": "No data is available for this period.",
+    "btn_excel": "📥 Download Excel File",
+    "message": "📊 Report: {period}\n📅 {from} — {to}\n\n📌 Overview\n🗂 Total Bookings: {total}\n✅ Completed: {completed}\n⏳ Active: {active}\n❌ Cancelled/Rejected: {cancelled} ({cancelRate}%)\n\n💰 Financial Summary\nRevenue: {revenue}\nExpected Revenue: {pendingRevenue}\nAverage Booking Value: {avgCheck}\n\n📈 Compared to the Previous Period\nCompleted Bookings: {growthBookings}\nRevenue: {growthRevenue}\n\n🏟 Stadiums\n{stadions}\n\n🕒 Busiest Time Slots\n{slots}\n\n👥 Customers\nUnique: {unique} | Returning: {repeat}\n{topCustomers}\n\n📆 Trends\n{chart}",
     "status": {
       "PENDING": "Pending",
       "CONFIRMED": "Confirmed",
       "PAID": "Paid",
       "COMPLETED": "Completed",
       "CANCELED": "Cancelled",
-      "NOSHOW": "No-show",
+      "NOSHOW": "Customer did not arrive",
       "REFUND_PENDING": "Refund pending",
       "REFUNDED": "Refunded"
     },
     "xls": {
-      "title": "Bookings report",
+      "title": "Bookings Report",
       "period": "Period",
-      "generated": "Generated",
+      "generated": "Generated At",
       "sheetSummary": "Summary",
       "sheetBookings": "Bookings",
-      "sMetrics": "Key metrics",
-      "sStatus": "By status",
-      "sStadium": "By stadium",
-      "sDay": "By day",
-      "sSlots": "Busiest time slots",
-      "sCustomers": "Most active customers",
+      "sMetrics": "Key Metrics",
+      "sStatus": "By Status",
+      "sStadium": "By Stadium",
+      "sDay": "By Day",
+      "sSlots": "Busiest Time Slots",
+      "sCustomers": "Most Active Customers",
       "metric": "Metric",
       "value": "Value",
       "total": "Total",
-      "count": "Bookings",
+      "count": "Number of Bookings",
       "amount": "Amount",
       "share": "Share",
-      "mTotal": "Total bookings",
+      "mTotal": "Total Bookings",
       "mCompleted": "Completed",
-      "mActive": "Active (pending)",
-      "mCancelled": "Cancelled/rejected/no-show",
-      "mCancelRate": "Cancellation rate",
-      "mRevenue": "Revenue (completed)",
-      "mExpected": "Expected revenue",
-      "mAvg": "Average check",
-      "no": "№",
+      "mActive": "Active (Pending)",
+      "mCancelled": "Cancelled/Rejected/No-show",
+      "mCancelRate": "Cancellation Rate",
+      "mRevenue": "Revenue (Completed Bookings)",
+      "mExpected": "Expected Revenue",
+      "mAvg": "Average Booking Value",
+      "no": "No.",
       "date": "Date",
       "time": "Time",
       "stadium": "Stadium",
@@ -163,12 +162,12 @@
       "phone": "Phone",
       "status": "Status",
       "price": "Price",
-      "created": "Created",
+      "created": "Created At",
       "noPhone": "Not provided",
       "file": "stadionbron_bookings"
     },
     "wait": "⏳ Please wait a moment and try again.",
-    "export_empty": "📭 No bookings for “{period}”. Choose another period.",
-    "export_caption": "📥 Bookings report: <b>{period}</b>\n🗓 {range}"
+    "export_empty": "📭 There are no bookings for the period “{period}”. Please select another period.",
+    "export_caption": "📥 Bookings Report: <b>{period}</b>\n🗓 {range}"
   }
 }

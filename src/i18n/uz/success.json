@@ -1,14 +1,14 @@
 {
-  "phone_updated": "✅ Telefon raqam muvaffaqiyatli yangilandi",
+  "phone_updated": "✅ Telefon raqami muvaffaqiyatli yangilandi",
   "your_phone": "📞 Sizning telefon raqamingiz",
   "edit": "✏️ O‘zgartirish",
   "add": "➕ Kiritish",
 
-  "user_checked_in": "✅ <b>Foydalanuvchi stadionga keldi</b>\n\n🏟 Stadion: <b>{stadium}</b>\n👤 Mijoz: <b>{user}</b>\n📅 Sana: <b>{date}</b>\n⏰ Vaqt: <b>{time}</b>\n\nBron muvaffaqiyatli tasdiqlandi.",
+  "user_checked_in": "✅ <b>Mijoz stadionga keldi</b>\n\n🏟 Stadion: <b>{stadium}</b>\n👤 Mijoz: <b>{user}</b>\n📅 Sana: <b>{date}</b>\n⏰ Vaqt: <b>{time}</b>\n\nBron muvaffaqiyatli tasdiqlandi.",
 
-  "stadium_name_updated": "✅ Stadioningiz nomi muvaffaqiyatli o'zgartirildi",
+  "stadium_name_updated": "✅ Stadioningiz nomi muvaffaqiyatli o‘zgartirildi",
 
-  "max_players_updated": "✅ Maksimal o'yinchilar soni yangilandi",
+  "max_players_updated": "✅ O‘yinchilarning maksimal soni yangilandi",
 
   "mini_stadium_created": "🎉 {count} ta mini stadion yaratildi"
 }

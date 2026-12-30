@@ -1,19 +1,19 @@
 {
-  "choose": "Online to'lovni ulash uchun biznes turingizni tanlang:",
+  "choose": "Onlayn to'lovni ulash uchun biznes turingizni tanlang:",
   "type": {
     "mchj": "Yuridik shaxs (MChJ)",
     "ytt": "YaTT",
     "smz": "O'zini o'zi band qilgan"
   },
   "docs": {
-    "mchj": "<b>Kerakli ma'lumotlar</b>\n\n— Brand/merchant nomi\n— Guvohnoma\n— Bank rekvizitlari (h/r, MFO)\n— IFUT (OKED)\n— MXIK (IKPU)\n— QQS (to'lanadi yoki yo'q)\n— Korporativ e-mail",
-    "ytt": "<b>Kerakli ma'lumotlar</b>\n\n— Brand/merchant nomi\n— Guvohnoma\n— Bank rekvizitlari (h/r, MFO)\n— MXIK (IKPU)\n— QQS (to'lanadi yoki yo'q)\n— Korporativ e-mail",
-    "smz": "<b>Kerakli ma'lumotlar</b>\n\n— Brand/merchant nomi\n— SMZ ma'lumotnomasi\n— Bank kartasi\n— Kartaga ulangan tranzit h/r (23120...)\n— Bank STIR (INN)\n— MXIK (IKPU)\n— QQS (to'lanadi yoki yo'q)\n— Korporativ e-mail\n\nKarta bo'lmasa, 20206... h/r bersa ham bo'ladi."
+    "mchj": "<b>Kerakli ma'lumotlar</b>\n\n— Brend/merchant nomi\n— Guvohnoma\n— Bank rekvizitlari (h/r, MFO)\n— IFUT (OKED)\n— MXIK (IKPU)\n— QQS (to'lanadi yoki yo'q)\n— Korporativ e-mail",
+    "ytt": "<b>Kerakli ma'lumotlar</b>\n\n— Brend/merchant nomi\n— Guvohnoma\n— Bank rekvizitlari (h/r, MFO)\n— MXIK (IKPU)\n— QQS (to'lanadi yoki yo'q)\n— Korporativ e-mail",
+    "smz": "<b>Kerakli ma'lumotlar</b>\n\n— Brend/merchant nomi\n— SMZ ma'lumotnomasi\n— Bank kartasi\n— Kartaga ulangan tranzit h/r (23120...)\n— Bank STIR (INN)\n— MXIK (IKPU)\n— QQS (to'lanadi yoki yo'q)\n— Korporativ e-mail\n\nKarta bo'lmasa, 20206... h/r bersa ham bo'ladi."
   },
   "send_note": "Tugmani bosing, kanalda pastdagi xabar belgisi orqali hujjatlarni yuboring. Xabarda quyidagi ID ni ham yozing.",
   "send_button": "📤 Hujjatlarni yuborish",
-  "setup": "⚙️ Online to'lov sozlanmoqda.",
-  "menu": "💳 Online to'lovlar bo'limi",
+  "setup": "⚙️ Onlayn to'lov sozlanmoqda.",
+  "menu": "💳 Onlayn to'lovlar bo'limi",
   "book": "📅 Bron to'lovlari",
   "prem": "⭐ Premium to'lovlari",
   "ref": "↩️ Qaytarilganlar",
@@ -25,14 +25,14 @@
   "total": "Umumiy summa",
 
   "notify": {
-    "title": "💳 Online to'lov",
+    "title": "💳 Onlayn to'lov",
     "SUBMITTED": "✅ Hujjatlaringiz qabul qilindi.\n\nMa'lumotlaringiz tekshirildi va keyingi bosqichga o'tkazildi. Tez orada ularni to'lov provayderiga yuboramiz. Qo'shimcha hujjat kerak bo'lsa, admin siz bilan bog'lanadi.",
     "CONTRACT_PENDING": "📝 Hujjatlaringiz to'lov provayderiga yuborildi.\n\nHozir provayder arizani ko'rib chiqmoqda va shartnoma tayyorlanmoqda. Jarayon tugagach, sizga alohida xabar yuboramiz.",
-    "ACTIVE": "🎉 Online to'lov ulandi!\n\nEndi mijozlar bronlar uchun karta orqali to'lay oladi. To'lovlar va hisobotni botdagi 'Online to'lov' bo'limida ko'rishingiz mumkin.",
-    "REJECTED": "❌ Arizangiz rad etildi.\n\nSababini bilish uchun admin bilan bog'laning. Kamchiliklarni tuzatgach, 'Online to'lov' bo'limidan arizani qayta topshirishingiz mumkin."
+    "ACTIVE": "🎉 Onlayn to'lov ulandi!\n\nEndi mijozlar bronlar uchun karta orqali to'lay oladi. To'lovlar va hisobotni botdagi 'Onlayn to'lovlar' bo'limida ko'rishingiz mumkin.",
+    "REJECTED": "❌ Arizangiz rad etildi.\n\nSababini bilish uchun admin bilan bog'laning. Kamchiliklarni tuzatgach, 'Onlayn to'lovlar' bo'limidan arizani qayta topshirishingiz mumkin."
   },
 
-  "panel": "💳 <b>Online to'lov arizasi</b>\n\n━━━━━━━━━━━━━━━\n👤 <b>Ega:</b> {name}\n📞 <b>Telefon:</b> {phone}\n━━━━━━━━━━━━━━━\n\n📌 <b>Holat:</b> {status}\n🆔 <b>Partner ID:</b> {partner}\n\nℹ️ {hint}",
+  "panel": "💳 <b>Onlayn to'lov arizasi</b>\n\n━━━━━━━━━━━━━━━\n👤 <b>Egasi:</b> {name}\n📞 <b>Telefon:</b> {phone}\n━━━━━━━━━━━━━━━\n\n📌 <b>Holat:</b> {status}\n🆔 <b>Partner ID:</b> {partner}\n\nℹ️ {hint}",
   "no_partner": "kiritilmagan",
   "status": {
     "NONE": "Ariza berilmagan",
@@ -51,17 +51,17 @@
     "NONE": "Ega hali hujjat yubormagan. Hujjatlar kanalga kelib, ularni tekshirgach, \"Hujjatlarni qabul qilish\" tugmasini bosing.",
     "SUBMITTED": "Hujjatlar qabul qilingan. Ularni to'lov provayderiga yuborgach, \"Provayderga yuborildi\" tugmasini bosing. Kamchilik bo'lsa, \"Rad etish\" ni bosing.",
     "CONTRACT_PENDING": "Provayder javobini kutyapmiz. Partner ID kelgach \"Ulash\" ni bosib, ID ni kiriting. Provayder rad etsa, \"Rad etish\" ni bosing.",
-    "ACTIVE": "Online to'lov ulangan, ega karta orqali to'lov qabul qilmoqda. Kerak bo'lsa, \"Rad etish\" bilan o'chirishingiz mumkin.",
+    "ACTIVE": "Onlayn to'lov ulangan, ega karta orqali to'lov qabul qilmoqda. Kerak bo'lsa, \"Rad etish\" bilan o'chirishingiz mumkin.",
     "REJECTED": "Ariza rad etilgan. Ega kamchiliklarni tuzatib hujjatlarni qayta yuborsa, \"Hujjatlarni qabul qilish\" ni bosing."
   },
-  "ask_partner": "🆔 <b>Partner ID</b>\n\nTo'lov provayderi bergan partner ID ni yuboring.\n\n✍️ Faqat raqamlardan iborat bo'lishi kerak, masalan: <code>12345</code>\nID yuborilgach, online to'lov ulanadi.",
+  "ask_partner": "🆔 <b>Partner ID</b>\n\nTo'lov provayderi bergan partner ID ni yuboring.\n\n✍️ Faqat raqamlardan iborat bo'lishi kerak, masalan: <code>12345</code>\nID yuborilgach, onlayn to'lov ulanadi.",
   "partner_invalid": "❌ Noto'g'ri format.\n\nPartner ID faqat raqamlardan iborat bo'lishi kerak (harf, bo'sh joy va belgilarsiz). Qayta yuboring yoki bekor qiling.",
   "cancel": "↩️ Bekor qilish",
   "saved": "✅ Holat saqlandi",
   "changed": "⚠️ Holat boshqa admin tomonidan o'zgartirilgan. Sahifa yangilandi.",
 
   "reject_confirm": "⚠️ <b>Arizani rad etasizmi?</b>\n\n👤 {name}\n\nEgaga \"Arizangiz rad etildi\" xabari yuboriladi. Amal audit jurnaliga yoziladi.",
-  "reject_confirm_active": "❗ Online to'lov hozir ulangan. Rad etsangiz, bu ega uchun karta orqali to'lov darhol to'xtaydi.",
+  "reject_confirm_active": "❗ Onlayn to'lov hozir ulangan. Rad etsangiz, bu ega uchun karta orqali to'lov darhol to'xtaydi.",
   "reject_yes": "✅ Ha, rad etish",
   "reject_no": "↩️ Yo'q, orqaga",
 

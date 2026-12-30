@@ -1,13 +1,13 @@
 {
-  "card": "🏟 <b>{name}</b>\n{adminStatus}\n\n📍 <b>Location:</b> {location}\n🏷 <b>Type:</b> {type}\n👥 <b>Players:</b> {count}\n📐 <b>Size:</b> {size}\n\n💰 <b>Price:</b> {price}\n💳 <b>Payment:</b> {payments}\n📞 <b>Phone:</b> {phone}\n\n⚙️ <b>Status:</b> {status}\n🗓 <b>Created:</b> {created}\n🔄 <b>Updated:</b> {updated}",
+  "card": "🏟 <b>{name}</b>\n{adminStatus}\n\n📍 <b>Location:</b> {location}\n🏷 <b>Type:</b> {type}\n👥 <b>Number of players:</b> {count}\n📐 <b>Size:</b> {size}\n\n💰 <b>Price:</b> {price}\n💳 <b>Payment method:</b> {payments}\n📞 <b>Phone:</b> {phone}\n\n⚙️ <b>Working status:</b> {status}\n🗓 <b>Created:</b> {created}\n🔄 <b>Updated:</b> {updated}",
 
   "locate": "📍 Location:",
   "dictance": "🛣️ Distance:",
-  "count": "👥 Количество игроков:",
+  "count": "👥 Number of players:",
   "not": "❌ Not set",
   "size": "📐 Size:",
   "price": "💰 Price:",
-  "peyments": "💳 Payment type:",
+  "peyments": "💳 Payment method:",
   "premium": "⭐ Premium:",
   "status": "⚙️ Working status:",
   "creted": "🗓 Created at:",

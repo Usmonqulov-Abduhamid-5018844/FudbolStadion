@@ -15,7 +15,7 @@
   "setup": "⚙️ Онлайн-оплата настраивается.",
   "menu": "💳 Раздел онлайн-оплаты",
   "book": "📅 Оплаты броней",
-  "prem": "⭐ Оплаты премиума",
+  "prem": "⭐ Оплаты Premium",
   "ref": "↩️ Возвраты",
   "stats": "📊 Отчёт",
   "retry": "🔄 Подать снова",
@@ -81,7 +81,7 @@
   },
   "detail": {
     "booking": "💳 <b>Детали платежа</b>\n\n📌 <b>Статус:</b> {status}\n💰 <b>Сумма:</b> {amount}\n{share}{refund}\n🏟 <b>Стадион:</b> {stadion}\n📅 <b>Бронь:</b> {date}, {time}\n👤 <b>Клиент:</b> {customerName}\n📞 <b>Телефон:</b> {customerPhone}\n\n🏦 <b>Способ оплаты:</b> {method}\n🕒 <b>Создан:</b> {created}\n✅ <b>Оплачен:</b> {paid}\n🔎 <b>ID платежа:</b> {paymentId}",
-    "premium": "⭐ <b>Оплата премиума</b>\n\n📌 <b>Статус:</b> {status}\n📦 <b>Тариф:</b> {plan}\n⏳ <b>Срок:</b> {duration} дн.\n💰 <b>Сумма:</b> {amount}\n🎯 <b>Причина:</b> {reason}\n🏦 <b>Способ:</b> {provider}\n🕒 <b>Дата:</b> {created}",
+    "premium": "⭐ <b>Оплата Premium</b>\n\n📌 <b>Статус:</b> {status}\n📦 <b>Тариф:</b> {plan}\n⏳ <b>Срок:</b> {duration} дн.\n💰 <b>Сумма:</b> {amount}\n🎯 <b>Причина:</b> {reason}\n🏦 <b>Способ:</b> {provider}\n🕒 <b>Дата:</b> {created}",
     "share": "💵 <b>Вам поступит:</b> {sum}\n",
     "refund": "↩️ <b>Возврат:</b> {status}\n"
   }

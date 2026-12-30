@@ -41,7 +41,7 @@
     "price": "💰 <b>Price:</b>",
     "per_hour": "UZS / hour",
     "shown": "👇 <i>This is exactly how users will see your advertisement.</i>",
-    "confirm_question": "Do you want to publish it?",
+    "confirm_question": "Do you want to create it?",
     "booking": "⚽ Book Now",
     "confirm": "✅ Confirm",
     "cancel": "❌ Cancel"
@@ -65,7 +65,7 @@
   "no_expired_ads": "⚫ You don't have any expired advertisements.\n\n📢 Once your active advertisements expire, they will appear in this section.",
 
   "expired_list_title": "⚫ <b>Expired Advertisements</b>",
-  "expired_item": "<b>{index}.</b>\n\n🏟 <b>Stadium:</b> {stadium}\n\n📢 <b>{title}</b>\n\n👆 <b>Clicks:</b> {clicks}\n🤖 <b>Bot Views:</b> {views}\n📣 <b>Channel Views:</b> {channel}\n\n📅 <b>Expired:</b> {expiredAt}\n\n────────────────────",
+  "expired_item": "<b>{index}.</b>\n\n🏟 <b>Stadium:</b> {stadium}\n\n📢 <b>{title}</b>\n\n👆 <b>Clicks:</b> {clicks}\n🤖 <b>Bot Views:</b> {views}\n📣 <b>Sent to Channel:</b> {channel}\n\n📅 <b>Expired:</b> {expiredAt}\n\n────────────────────",
 
   "activate_not_found": "❌ Advertisement not found or has already been activated.",
 

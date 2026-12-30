@@ -8,13 +8,15 @@
     "cancel": "⏰ Bekor qilish",
     "contact": "📞 Bog‘lanish"
   },
-
   "booking": "📅 Stadion bron qilish:\nBu bo‘lim orqali siz o‘zingizga eng qulay stadionni tanlab, istalgan sana va vaqtga tez va oson bron qilishingiz mumkin.\n\n⚡ Tizim real vaqt rejimida ishlaydi — bo‘sh vaqtlar darhol yangilanadi.\n📍 Mini va katta stadionlar bir-biriga bog‘langan bo‘lishi mumkin.\n\n👉 Bosqichlar:\n1. Stadionni tanlang\n2. Sanani belgilang\n3. Bo‘sh vaqtni tanlang\n4. Tasdiqlang",
-  "my_bookings": "📖 Mening bronlarim:\nBu bo‘limda sizning barcha bronlaringiz ko‘rsatiladi — faol, yakunlangan va bekor qilingan bronlar.\n\n📊 Har bir bron holatini kuzatishingiz mumkin:\n- Tasdiqlangan\n- Kutilmoqda\n- Bekor qilingan\n\n⏱ Siz istalgan vaqtda bron tarixini tekshirishingiz mumkin.",
+
+  "my_bookings": "📖 Mening bronlarim:\nBu bo‘limda barcha bronlaringiz ko‘rsatiladi — faol, yakunlangan va bekor qilingan bronlar.\n\n📊 Har bir bron holatini kuzatishingiz mumkin:\n- Tasdiqlangan\n- Kutilmoqda\n- Yakunlangan\n- Bekor qilingan\n\n⏱ Bronlar tarixini istalgan vaqtda ko‘rishingiz mumkin.",
+
+  "cancel": "⏰ <b>Bronni bekor qilish qoidalari</b>\n\n✅ Bronni boshlanishiga kamida <b>5 soat</b> qolganda bekor qilishingiz mumkin. 5 soatdan kam qolganda bekor qilib bo‘lmaydi.\n\n💳 <b>To‘lovni qaytarish</b>\nPul faqat quyidagi <b>ikkala shart</b> bajarilganda qaytariladi:\n1. Bron boshlanishiga kamida <b>5 soat</b> qolgan\n2. To‘lov qilinganiga <b>47 soatdan</b> oshmagan\n\n💰 Pul har doim <b>to‘liq (100%)</b> qaytariladi, hech qanday foiz ushlab qolinmaydi.\n\n⚠️ Shartlardan biri bajarilmasa, to‘lov qaytarilmaydi.\n\n⚡ Shartlar bajarilsa, pul to‘lov qilgan usulingizga <b>darhol</b> qaytariladi.",
+
+  "contact": "📞 Bog‘lanish:\nSavol yoki muammoingiz bo‘lsa, biz bilan bog‘laning.\n\n👨‍💻 Admin sizga tezkor yordam beradi.\n📩 Javob odatda qisqa vaqt ichida beriladi.\n\n🤝 Biz sizga yordam berishga doim tayyormiz!\n\n💬 <a href='https://t.me/StadionBronSupportBot?start=help'>Adminga yozish</a>",
+
   "how_booking": "❓ Qanday bron qilinadi:\nStadion bron qilish juda oson va tez jarayon ⚡\n\n👉 Qadamlar:\n1. Kerakli stadionni tanlang\n2. Sanani belgilang\n3. Bo‘sh vaqtlarni ko‘ring\n4. Sizga mos vaqtni tanlang\n5. To‘lov turini tanlab tasdiqlang\n\n⏱ O‘rtacha vaqt: 1–2 daqiqa",
-  "payment_penalty": "💳 To‘lov va jarimalar:\nBizning tizimda to‘lov xavfsiz va qulay usulda amalga oshiriladi.\n\n💰 To‘lov turlari:\n- Karta orqali to‘lov\n- Naqd to‘lov\n\n⚠️ No-show (kelmaslik) holati:\n- 1-marta: ogohlantirish\n- 2-marta va undan ko‘p: jarima yoki karta majburiy to‘lov\n\n📌 Maqsad — stadionlardan adolatli foydalanish",
 
-  "cancel": "⏰ <b>Bronni bekor qilish qoidalari</b>\n\n✅ Bronni boshlanishiga kamida <b>5 soat</b> qolganda bekor qilishingiz mumkin. 5 soatdan kam qolganda bekor qilib bo'lmaydi.\n\n💳 <b>To'lov qilingan bronlar uchun:</b>\nBron boshlanishiga 5 soatdan ko'p qolgan bo'lsa, to'langan summa <b>to'liq (100%)</b> qaytariladi. Hech qanday summa ushlab qolinmaydi.\n\n🔁 To'lov qilinmagan bronlarni bekor qilishda hech qanday to'lov yo'qligi sababli, hech narsa qaytarilmaydi va ushlab qolinmaydi.\n\n🕒 Qaytarish so'rovingiz qabul qilingach, mablag' to'lov qilgan usulingizga <b>bir necha ish kuni</b> ichida qaytariladi.\n\n📌 Bu qoidalar tizimdagi barcha foydalanuvchilar uchun bir xil ishlaydi va stadion egalarining ham manfaatini himoya qiladi.",
-
-  "contact": "📞 Bog‘lanish:\nAgar sizda savol yoki muammo bo‘lsa, biz bilan bog‘laning.\n\n👨‍💻 Admin sizga tezkor yordam beradi.\n📩 Javoblar odatda qisqa vaqt ichida beriladi.\n\n🤝 Biz sizga har doim yordam berishga tayyormiz!\n\n💬 Admin username: @StadionBronSupportBot\n\n📌 Odatda tez orada javob beriladi."
+  "payment_penalty": "💳 To‘lov va jarimalar:\nBizning tizimda to‘lov xavfsiz va qulay usulda amalga oshiriladi.\n\n💰 To‘lov turlari:\n- Karta orqali to‘lov\n- Naqd to‘lov\n\n⚠️ No-show (kelmaslik) holati:\n- 1-marta: ogohlantirish\n- 2 va undan ko‘p marta: jarima yoki karta orqali majburiy to‘lov\n\n📌 Maqsad — stadionlardan adolatli foydalanish"
 }

@@ -3,18 +3,18 @@
   "add": "➕ Add new stadium",
   "back": "⬅️ Back",
   "select": " Select a stadium:",
-  "stadion_region": "📍 Please choose the region of your stadium!",
-  "region_items": "📍 Please choose the district!",
-  "name": "🏟 Choose a name for your stadium!\n Please enter a short, clear, and memorable name.",
-  "location": "📍 Please enter your stadium's location!\nKindly send the exact address or location of the stadium. If you are on a desktop, please enter your location manually.",
-  "send_location": "📍 Send Location",
+  "stadion_region": "📍 Please select the region where your stadium is located!",
+  "region_items": "📍 Please select the district!",
+  "name": "🏟 Give your stadium a name!\nPlease enter a short, clear, and memorable name.",
+  "location": "📍 Enter your stadium's address!\nPlease send the stadium's exact address, that is, its location. If you are using a computer, enter the address manually.",
+  "send_location": "📍 Send location",
   "location_text": "📌 Location received!\n\nHow many people can play at the stadium at the same time?\n🔢 Please enter only a number. For example: 6, 10, 15.",
   "location_back": "How many people can play at the stadium at the same time?\n🔢 Please enter only a number. For example: 6, 10, 15.",
   "location_else": "📍 Please press the button to send your location!",
   "length": "📏 Please enter the length of your stadium (numbers only). For example: 25, 30, 40, etc.",
   "width": "📐 Please enter the width of your stadium (numbers only). For example: 15, 20, 34, etc.",
   "price": "💰 Please enter your stadium's hourly price (numbers only). For example: 80000, 100000, etc.",
-  "paymenst_type": "💳 How would you like to accept payment for your stadium?",
+  "paymenst_type": "💳 How would you like to accept payments for your stadium?",
   "card": "💳 Card",
   "cash": "💵 Cash",
   "both": "💳💵 Both",
@@ -24,30 +24,29 @@
   "stadion_added_success": "🎉 Stadium added successfully.",
 
   "not_found_owner": "😔 You don't have an approved and active stadium yet.",
-  "not_found_manager": "😔 No stadium data assigned to you was found.\nPlease contact the stadium owner.",
+  "not_found_manager": "😔 No data was found for a stadium assigned to you.\nPlease contact the stadium owner.",
 
-  "stadions_not_found": "❌ Unfortunately, no stadium was found within a 3 km radius of your location. Please try another area or wait.",
-  "cheap_stadions_not_found": "💸 Sorry, no affordable stadiums were found yet. Please choose another area or try again later.",
+  "stadions_not_found": "❌ Unfortunately, no stadium was found within 3 km of your location. Please choose another area or wait a little.",
+  "cheap_stadions_not_found": "💸 Unfortunately, no low-priced stadiums have been found yet. Please choose another area or try again later.",
 
   "menyu": {
-    "location": "📌 Update Location",
-    "update": "📍 Location has been successfully updated!",
-    "update_text": "📍 Change Location",
-    "price": "💰 Your stadium's hourly rate is 200,000 UZS",
-    "update_price": "💵 Update Price",
-    "update_image_text": "🖼️ Update your stadium image",
+    "location": "📌 Update location",
+    "update": "📍 Location updated successfully!",
+    "update_text": "📍 Change location",
+    "price": "💰 Your stadium's hourly price: {price} UZS",
+    "update_price": "💵 Update price",
+    "update_image_text": "🖼️ Update your stadium photo",
     "update_image": "🔄 Update",
-    "image_update": "✅ Your stadium image has been updated successfully",
+    "image_update": "✅ Your stadium photo has been updated successfully",
     "all_data": "📄 View general information"
   },
 
   "Previous": "⬅️ Previous",
   "Next": "Next ➡️",
-  "Select": "📄 Select the desired page:",
+  "Select": "📄 Select a page:",
 
-  "booking_history_empty": "📭 You don't have any booking history yet.\n\nYou haven't made any bookings so far.\n\nTo get started, choose a stadium and select a convenient time from the menu ⚽",
-
-  "no_active_bookings": "📭 You currently have no active bookings.\n\nYou haven't booked any stadium yet, or all your bookings have already been completed.\n\nTo make a new booking, choose a stadium and select a convenient time from the menu ⚽",
+  "booking_history_empty": "📭 You don't have any booking history yet.\n\nYou haven't booked any stadium yet.\n\nTo make a new booking, choose a stadium from the menu and reserve a convenient time ⚽",
+  "no_active_bookings": "📭 You currently have no active bookings.\n\nYou haven't booked any stadium yet, or all your bookings have been completed.\n\nTo make a new booking, choose a stadium from the menu and reserve a convenient time ⚽",
 
   "stadion_settings": "⚙️ Stadium settings",
 
@@ -61,43 +60,47 @@
   "payments": {
     "alert": "⚠️ The selected payment method is the same as the current one.\nPlease choose a different method.",
 
-    "ownerCard": "💳 To enable online payments, first connect your payout account and wait for it to be activated!\n⚠️ This mode can't be enabled until your payout account is active.",
+    "ownerCard": "💳 To enable online payments, first connect your payment account and wait for it to be activated!\n⚠️ This mode can't be enabled until your payment account is active.",
 
-    "cardToCash": "🚫 This stadium has active bookings with online payments!\n💳 Switching to cash payments is not allowed.",
+    "cardToCash": "🚫 This stadium has active bookings paid online!\n💳 You can't switch to cash, because these bookings were made with online payment.",
 
-    "cashToCard": "⚠️ Unable to change payment method!\n\n📌 Reason: there are active bookings.\n💡 Please complete or cancel all bookings first, then try again.\n\n🔒 Changes are temporarily restricted.",
+    "cashToCard": "⚠️ The payment method can't be changed!\n\n📌 Reason: this stadium has active bookings.\n💡 Complete or cancel all bookings first, then try again.",
 
-    "hybridToCash": "⚠️ Cannot switch from mixed payment mode to cash!\n💳 There are bookings created with online payment.",
+    "hybridToCash": "⚠️ You can't switch from mixed payments to cash!\n💳 There are bookings made with online payment.",
 
-    "hybridToCard": "⚠️ Switching to full online payment is temporarily restricted!\n📌 Cannot change due to active bookings."
+    "hybridToCard": "⚠️ Switching from mixed payments to online only is temporarily restricted!\n📌 The payment method can't be changed because of active bookings."
   },
 
-  "max_players": "Maximum number of players in your stadium: {count}",
+  "max_players": "Maximum number of players at your stadium: {count}",
 
   "stadium_capacity_prompt": "🏟 Enter the stadium capacity\n\n👥 How many players can play at the same time?\n\n🔢 Enter only a number (e.g., 6, 8, 12, 20)",
-  "players_count": "👥 Players Count",
+  "stadium": {
+    "name": "🏟️ Stadium name"
+  },
+  "players_count": "👥 Number of players",
 
-  "mini_stadium_settings": "⚙️ Mini Stadium Settings",
+  "mini_stadium_settings": "⚙️ Mini stadium settings",
 
-  "stadium_not_divided": "🏟️ Stadium not divided yet",
-  "stadium_divide": "⚡ Divide Stadium",
+  "stadium_not_divided": "🏟️ The stadium hasn't been divided yet",
+
+  "stadium_divide": "⚡ Divide stadium",
 
   "price_unknown": "❌",
   "price_label": "💰 {price} UZS",
   "stadium_button": "🏟️ {name}\n{price}",
 
-  "mini_stadium_list": "📋 Mini Stadiums List",
+  "mini_stadium_list": "📋 Mini stadium list",
 
-  "payment_method": "💳 Payment Method",
+  "payment_method": "💳 Payment method",
 
   "mini_stadium": {
-    "my_stadiums": "🏟️ My Mini Stadiums"
+    "my_stadiums": "🏟️ My mini stadiums"
   },
 
   "current_payment_type": "💳 Your current payment method: {payment}",
 
   "stadion_type": {
-    "title": "🏟️ Select the stadium type:\n\n📌 Large stadium — can be divided into multiple smaller fields later.\n📌 Small stadium — works as an independent mini field and cannot be divided later.\n\n➡️ Please choose the option that suits you:",
+    "title": "🏟️ Select the stadium type:\n\n📌 Large stadium — can later be divided into several smaller fields.\n📌 Small stadium — used as a separate mini field and can't be divided later.\n\n➡️ Please choose the right option:",
     "big": "🏟️ Large stadium",
     "small": "🎯 Small stadium"
   },
@@ -105,19 +108,19 @@
   "type_label": "🏷️ Stadium type:",
   "type": {
     "mini": "🏟️ Mini stadium 🟢",
-    "big": "🏟️ Big stadium 🔵",
-    "big_child": "🏟️ Big stadium's mini stadiums 🟡"
+    "big": "🏟️ Large stadium 🔵",
+    "big_child": "🏟️ Mini stadiums of a large stadium 🟡"
   },
 
   "change_working_status": "⚙️ Change working status",
 
   "workingStatus": {
-    "alert": "⚠️ Cannot change working status!\nThere are active bookings right now 📅\n\nPlease complete or cancel them first.",
+    "alert": "⚠️ The working status can't be changed!\nThis stadium currently has active bookings 📅\n\nPlease complete or cancel them first.",
     "on": "✅ Stadium activated successfully.\n\n👥 Users can now view and book this stadium.",
-    "off": "⛔ Stadium has been temporarily disabled.\n\n🚫 Users can no longer view or book this stadium.",
-    "ownerCard": "⚠️ This stadium only supports card payments.\n\nYou must add a payment card before activating the stadium."
+    "off": "⛔ The stadium has been temporarily disabled.\n\n🚫 Users can no longer view or book this stadium.",
+    "ownerCard": "⚠️ This stadium accepts card payments only.\n\nTo enable the stadium, you must first add a payment card."
   },
-  "deleteAlert": "⚠️ This stadium cannot be deleted.\n\nReason: there are active bookings for this stadium. 📅\n\nPlease wait until they are completed or cancel them first.",
+  "deleteAlert": "⚠️ This stadium can't be deleted!\nIt currently has active bookings 📅\n\nPlease complete or cancel them first.",
 
   "stadium_status": {
     "approved": "✅ Approved",
@@ -126,10 +129,10 @@
   },
 
   "blocked": {
-    "cannot_add_stadium": "🚫 Your account has been blocked by an administrator.\n\nTherefore, you cannot add a new stadium at the moment.\n\nPlease contact the administrator for more information."
+    "cannot_add_stadium": "🚫 Your account has been blocked by an administrator.\n\nTherefore, you can't add a new stadium at the moment.\n\nPlease contact the administrator for more information."
   },
   "pending": {
-    "cannot_add_stadium": "⏳ Your application for stadium owner status is still under review.\n\n✅ Once approved by the administrator, you will be able to add your stadium."
+    "cannot_add_stadium": "⏳ Your stadium owner application is still under review.\n\n✅ Once the administrator approves it, you will be able to add a stadium."
   },
   "none_assigned": "No stadium has been assigned to you yet. Please contact the stadium owner."
 }

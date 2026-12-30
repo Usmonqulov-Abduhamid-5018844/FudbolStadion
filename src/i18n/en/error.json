@@ -1,11 +1,11 @@
 {
   "error": "An unexpected error occurred 😔\n Please try again later. If the issue persists, feel free to contact us 🙏",
   "worning": "Please select one of the buttons below 👇\n Do not send your own text.",
-  "else": "❗You can only choose using the buttons.\nYou wrote: {text}",
+  "else": "❗You can only choose using the buttons.\nYou wrote: {text}\n\n",
   "sesion": "⏳ Session time has expired. Please enter /start to continue.",
-  "warning_locate": "⚠️ You cannot send your location to the bot at any time!",
+  "warning_locate": "⚠️ You can't send your location right now.",
   "number_error": "❌ Please enter numbers only!",
-  "warning_image": "⚠️ You cannot send a photo at any time.",
+  "warning_image": "⚠️ You can't send a photo right now.",
   "positive_number": "❌ Please enter a positive number!",
   "too_large": "❌ The entered value is too large!",
   "phone_invalid": "❌ Invalid phone number. Correct format: +998901234567",
@@ -20,6 +20,6 @@
 
   "invalid_range_error": "❌ Please enter a number greater than 6 and less than 20",
   "invalid_action": "❗ You can only make selections using the buttons.\n\nPlease use the buttons available in the bot.",
-  "contact_not_own":"Please send your own number using the button below.",
+  "contact_not_own": "Please send your own number using the button below.",
   "already_checked_in": "This booking has already been checked in."
 }

@@ -4,7 +4,7 @@
   "booking_menu": {
     "title": "📊 Stadion bronlarini boshqarish paneli",
     "buttons": {
-      "active": "🟢 Aktiv",
+      "active": "🟢 Faol",
       "pending": "🟡 Kutilmoqda",
       "today": "📅 Bugun",
       "tomorrow": "📆 Ertaga",
@@ -14,12 +14,12 @@
       "cancelled": "🔴 Bekor qilingan",
       "by_stadion": "🏟 Stadion bo‘yicha",
       "search": "🔍 Qidirish",
-      "stats": "📊 Statistikalar"
+      "stats": "📊 Statistika"
     }
   },
 
-  "check_in": "✅ <b>Mijoz kelgan</b>",
-  "not_check_in": "⏳ <b>Mijoz kelmagan</b>",
+  "check_in": "✅ <b>Mijoz yetib keldi</b>",
+  "not_check_in": "⏳ <b>Mijoz kelmadi</b>",
 
   "buttons": {
     "detail": "📄 Batafsil",
@@ -29,38 +29,38 @@
     "confirm_cancel": "🛑 Ha, bekor qilish"
   },
 
-  "no_active": "📭 Aktiv bronlar topilmadi.\n\n💡 Yangi bronlar paydo bo‘lganda shu yerda ko‘rasiz.",
-  "no_pending": "📭 Kutilayotgan bronlar yo‘q.\n\n💡 Yangi so‘rovlar shu yerda chiqadi.",
-  "no_today": "📭 Bugungi bronlar topilmadi.\n\n💡 Hozircha hech qanday bron yo‘q.",
-  "no_tomorrow": "📭 Ertangi kun uchun bronlar topilmadi.\n\n💡 Hozircha hech qanday bron yo‘q.",
-  "no_upcoming": "📭 Yaqin vaqtlar uchun bronlar topilmadi.\n\n💡 Keyingi 5 soat ichida hech qanday bron yo‘q",
-  "no_now": "📭 Hozir o‘ynalayotgan bronlar yo‘q.\n\n💡 Ayni paytda hech qanday o‘yin faol emas.",
-  "no_cancelled": "📭 Bekor qilingan bronlar topilmadi.\n\n💡 Hozircha hech qanday bekor qilingan bron yo‘q.",
+  "no_active": "📭 Faol bronlar topilmadi.\n\n💡 Yangi bronlar paydo bo‘lganda ularni shu yerda ko‘rasiz.",
+  "no_pending": "📭 Kutilayotgan bronlar yo‘q.\n\n💡 Yangi so‘rovlar shu yerda ko‘rinadi.",
+  "no_today": "📭 Bugungi bronlar topilmadi.\n\n💡 Hozircha bugun uchun bronlar mavjud emas.",
+  "no_tomorrow": "📭 Ertangi kun uchun bronlar topilmadi.\n\n💡 Hozircha ertaga uchun bronlar mavjud emas.",
+  "no_upcoming": "📭 Yaqin vaqtlar uchun bronlar topilmadi.\n\n💡 Keyingi 5 soat ichida bronlar mavjud emas.",
+  "no_now": "📭 Hozir davom etayotgan bronlar yo‘q.\n\n💡 Ayni paytda hech qanday o‘yin davom etmayapti.",
+  "no_cancelled": "📭 Bekor qilingan bronlar topilmadi.\n\n💡 Hozircha bekor qilingan bronlar mavjud emas.",
 
-  "no_PENDING": "📭 Kutilayotgan bronlar yo‘q.\n\n💡 Yangi so‘rovlar paydo bo‘lganda shu yerda chiqadi.",
+  "no_PENDING": "📭 Kutilayotgan bronlar yo‘q.\n\n💡 Yangi so‘rovlar paydo bo‘lganda shu yerda ko‘rinadi.",
   "no_CONFIRMED": "📭 Tasdiqlangan bronlar topilmadi.\n\n💡 Tasdiqlangan bronlar shu yerda ko‘rinadi.",
-  "no_PAID": "📭 To‘langan bronlar topilmadi.\n\n💡 To‘lov qilingan bronlar shu yerda chiqadi.",
+  "no_PAID": "📭 To‘langan bronlar topilmadi.\n\n💡 To‘lov qilingan bronlar shu yerda ko‘rinadi.",
   "no_COMPLETED": "📭 Yakunlangan bronlar topilmadi.\n\n💡 Tugallangan bronlar shu yerda ko‘rinadi.",
-  "no_CANCELED": "📭 Bekor qilingan bronlar topilmadi.\n\n💡 Bekor qilingan bronlar shu yerda chiqadi.",
-  "no_NOSHOW": "📭 Kelmagan bronlar topilmadi.\n\n💡 Mijoz kelmagan bronlar shu yerda ko‘rinadi.",
-  "no_REFUNDED": "📭 Pul qaytarilgan bronlar topilmadi.\n\n💡 Qaytarilgan to‘lovlar shu yerda chiqadi.",
+  "no_CANCELED": "📭 Bekor qilingan bronlar topilmadi.\n\n💡 Bekor qilingan bronlar shu yerda ko‘rinadi.",
+  "no_NOSHOW": "📭 Mijoz kelmagan bronlar topilmadi.\n\n💡 Mijoz kelmagan bronlar shu yerda ko‘rinadi.",
+  "no_REFUNDED": "📭 Puli qaytarilgan bronlar topilmadi.\n\n💡 Pul qaytarilgan bronlar shu yerda ko‘rinadi.",
 
   "booking": {
-    "confirm_check_in": "❗️Haqiqatan ham mijoz stadionga kelganini tasdiqlaysizmi?\n\n⚠️ Bu amalni bekor qilib bo‘lmaydi.",
+    "confirm_check_in": "❗️Haqiqatan ham mijoz stadionga kelganini tasdiqlamoqchimisiz?\n\n⚠️ Bu amalni ortga qaytarib bo‘lmaydi.",
     "confirm_yes": "✅ Ha, tasdiqlash",
-    "confirm_success": "✅ Muvaffaqiyatli tasdiqlandi.",
+    "confirm_success": "✅ Mijoz kelgani muvaffaqiyatli tasdiqlandi.",
 
-    "confirm_cancel": "❗️Haqiqatan ham bronni bekor qilmoqchimisiz?\n\n⚠️ Bu amalni bekor qilib bo‘lmaydi.",
+    "confirm_cancel": "❗️Haqiqatan ham bronni bekor qilmoqchimisiz?\n\n⚠️ Bu amalni ortga qaytarib bo‘lmaydi.",
     "cancel_success": "✅ Bron muvaffaqiyatli bekor qilindi."
   },
 
   "details": "📌 <b>Bron ma’lumotlari</b>\n\n🆔 <b>ID:</b> {id}\n\n📅 <b>Sana:</b> {date}\n\n⏰ <b>Vaqt:</b> {time}\n\n🏟 <b>Stadion:</b> {stadium}\n\n📍 <b>Hudud:</b> {region}\n\n👤 <b>Mijoz:</b> {user}\n\n📌 <b>Status:</b> {status}\n\n{check_in}",
 
-  "full_details": "<b>📄 Bron haqida ma’lumot</b>\n\n🆔 <b>ID:</b> {id}\n\n🏟 <b>Stadion:</b> {stadium}\n\n📍 <b>Hudud:</b> {region}\n\n📅 <b>Sana:</b> {date}\n\n🕒 <b>Vaqt:</b> {time}\n\n⏱ <b>Holat:</b> {time_left}\n\n👤 <b>Mijoz:</b> {user}\n\n📞 <b>Telefon:</b> {phone}\n\n{username}\n\n💰 <b>Narx:</b> {price} so‘m\n\n💳 <b>To‘lov:</b> {payment}\n\n📌 <b>Status:</b> {status}\n\n🕓 <b>Yaratilgan:</b> {created_at}\n\n{check_in}",
+  "full_details": "<b>📄 Bron haqida batafsil ma’lumot</b>\n\n🆔 <b>ID:</b> {id}\n\n🏟 <b>Stadion:</b> {stadium}\n\n📍 <b>Hudud:</b> {region}\n\n📅 <b>Sana:</b> {date}\n\n🕒 <b>Vaqt:</b> {time}\n\n⏱ <b>Qolgan vaqt:</b> {time_left}\n\n👤 <b>Mijoz:</b> {user}\n\n📞 <b>Telefon:</b> {phone}\n\n{username}\n\n💰 <b>Narx:</b> {price} so‘m\n\n💳 <b>To‘lov:</b> {payment}\n\n📌 <b>Status:</b> {status}\n\n🕓 <b>Yaratilgan vaqt:</b> {created_at}\n\n{check_in}",
 
   "by_stadion": {
     "title": "📊 Bronlarni filtrlash uchun quyidagi variantlardan birini tanlang:",
-    "date": " 📅 Sana bo‘yicha",
+    "date": "📅 Sana bo‘yicha",
     "status": "📊 Status bo‘yicha",
     "stadium": "🏟 Stadion bo‘yicha"
   },
@@ -68,19 +68,19 @@
 
   "filterData": "📅 Sanani kiriting\n\n📝 To‘g‘ri format: 16.05.2026",
 
-  "invalid_format": "⚠️ Sana noto‘g‘ri kiritildi.\n\n📌 To‘g‘ri format: 15.05.2026",
+  "invalid_format": "⚠️ Sana formati noto‘g‘ri.\n\n📌 To‘g‘ri format: 15.05.2026",
   "invalid_date": "⚠️ Bunday sana mavjud emas.",
   "out_of_range": "⚠️ Sana 2026–2060 oralig‘ida bo‘lishi kerak.",
-  "no_bookings": "📭 Bu sana uchun bronlar topilmadi.",
+  "no_bookings": "📭 Ushbu sana uchun bronlar topilmadi.",
 
   "stadion": {
     "select": "🏟 Stadionlardan birini tanlang"
   },
 
   "booking_filter": {
-    "title": "📊 Bronlarni filterlang",
-    "seven_days": "📅 7 kunlik",
-    "thirty_days": "📆 30 kunlik",
+    "title": "📊 Bronlarni filtrlash",
+    "seven_days": "📅 Oxirgi 7 kun",
+    "thirty_days": "📆 Oxirgi 30 kun",
     "active": "🟢 Faol bronlar",
     "all": "📋 Barchasi"
   },
@@ -90,23 +90,23 @@
   "not_found_active": "📭 Hozircha faol bronlar mavjud emas.",
   "not_found_allFilter": "📭 Hozircha bronlar mavjud emas.",
 
-  "not_found_stadium_bookings": "📭 Ushbu stadion uchun hali bronlar mavjud emas.",
+  "not_found_stadium_bookings": "📭 Ushbu stadion uchun hozircha bronlar mavjud emas.",
 
-  "owner_stats.message": "📊 <b>Umumiy statistika</b>\n\n🏟 <b>Stadionlar:</b> {stadionCount}\n📦 <b>Jami bronlar:</b> {totalCount}\n\n🟢 <b>Faol:</b> {activeBookings}\n🔴 <b>Tugagan:</b> {endedBookings}\n❌ <b>Bekor:</b> {cancelBookings}\n\n💰 <b>Daromad:</b> {revenue} so‘m\n{growth}\n\n📈 <b>Oxirgi 7 kun:</b>\n{chart}",
+  "owner_stats.message": "📊 <b>Umumiy statistika</b>\n\n🏟 <b>Stadionlar:</b> {stadionCount}\n📦 <b>Jami bronlar:</b> {totalCount}\n\n🟢 <b>Faol:</b> {activeBookings}\n🔴 <b>Yakunlangan:</b> {endedBookings}\n❌ <b>Bekor qilingan:</b> {cancelBookings}\n\n💰 <b>Daromad:</b> {revenue} so‘m\n{growth}\n\n📈 <b>Oxirgi 7 kun:</b>\n{chart}",
 
   "growth_increase": "📈 +{value}% o‘sish",
   "growth_decrease": "📉 {value}% kamayish",
   "growth_no_change": "➖ O‘zgarish yo‘q",
 
-  "stats_not_enough_data": "📊 Statistikani ko‘rsatish uchun hali ma’lumot yetarli emas. Biroz kuting 😊",
+  "stats_not_enough_data": "📊 Statistikani ko‘rsatish uchun hozircha ma’lumot yetarli emas. Biroz kuting 😊",
 
   "unit_count": "ta",
 
-  "search_by_user": "🔍 Bronlarni qidirish bo‘limi\n\nBu yerda siz mijozning ismi, telefon raqami yoki bron ID orqali bronlarni osongina topishingiz mumkin 📋\n\n👉 Iltimos, qidirilayotgan bron ma’lumotlarini kiriting 😊",
+  "search_by_user": "🔍 Bronlarni qidirish bo‘limi\n\nBu yerda mijozning ismi, telefon raqami yoki bron ID raqami orqali kerakli bronni osongina topishingiz mumkin 📋\n\n👉 Qidirilayotgan bron ma’lumotlarini kiriting 😊",
 
-  "no_results": "❌ Hech qanday bron topilmadi\n\n🔍 Iltimos, ism, telefon raqami yoki bron ID ni to‘g‘ri kiriting",
+  "no_results": "❌ Hech qanday bron topilmadi.\n\n🔍 Ism, telefon raqami yoki bron ID raqamini to‘g‘ri kiritganingizni tekshirib, qayta urinib ko‘ring.",
 
-  "search_empty_input": "⚠️ Qidiruv uchun ma’lumot kiritilmadi. Iltimos, ism, telefon yoki bron ID kiriting",
+  "search_empty_input": "⚠️ Qidiruv uchun ma’lumot kiritilmadi. Iltimos, ism, telefon raqami yoki bron ID raqamini kiriting.",
 
   "report": {
     "period": {
@@ -115,18 +115,18 @@
       "month": "30 kun",
       "year": "12 oy"
     },
-    "no_data": "Bu davrda ma'lumot yo'q.",
-    "btn_excel": "📥 Excel yuklab olish",
-    "message": "📊 Hisobot: {period}\n📅 {from} — {to}\n\n📌 Umumiy\n🗂 Jami bronlar: {total}\n✅ Yakunlangan: {completed}\n⏳ Faol: {active}\n❌ Bekor/rad: {cancelled} ({cancelRate}%)\n\n💰 Moliya\nDaromad: {revenue}\nKutilayotgan tushum: {pendingRevenue}\nO'rtacha chek: {avgCheck}\n\n📈 Oldingi davrga nisbatan\nYakunlangan bronlar: {growthBookings}\nDaromad: {growthRevenue}\n\n🏟 Stadionlar\n{stadions}\n\n🕒 Eng band vaqtlar\n{slots}\n\n👥 Mijozlar\nUnikal: {unique} | Qaytganlar: {repeat}\n{topCustomers}\n\n📆 Dinamika\n{chart}",
+    "no_data": "Ushbu davr uchun ma’lumot mavjud emas.",
+    "btn_excel": "📥 Excel faylini yuklab olish",
+    "message": "📊 Hisobot: {period}\n📅 {from} — {to}\n\n📌 Umumiy ma’lumotlar\n🗂 Jami bronlar: {total}\n✅ Yakunlangan: {completed}\n⏳ Faol: {active}\n❌ Bekor qilingan/rad etilgan: {cancelled} ({cancelRate}%)\n\n💰 Moliyaviy ma’lumotlar\nDaromad: {revenue}\nKutilayotgan tushum: {pendingRevenue}\nO‘rtacha chek: {avgCheck}\n\n📈 Oldingi davrga nisbatan\nYakunlangan bronlar: {growthBookings}\nDaromad: {growthRevenue}\n\n🏟 Stadionlar\n{stadions}\n\n🕒 Eng band vaqtlar\n{slots}\n\n👥 Mijozlar\nUnikal: {unique} | Qaytganlar: {repeat}\n{topCustomers}\n\n📆 Dinamika\n{chart}",
     "status": {
       "PENDING": "Kutilmoqda",
       "CONFIRMED": "Tasdiqlangan",
-      "PAID": "To'langan",
+      "PAID": "To‘langan",
       "COMPLETED": "Yakunlangan",
       "CANCELED": "Bekor qilingan",
-      "NOSHOW": "Kelmadi",
-      "REFUND_PENDING": "Qaytarish kutilmoqda",
-      "REFUNDED": "Qaytarilgan"
+      "NOSHOW": "Mijoz kelmadi",
+      "REFUND_PENDING": "Pul qaytarilishi kutilmoqda",
+      "REFUNDED": "Pul qaytarilgan"
     },
     "xls": {
       "title": "Bronlar hisoboti",
@@ -134,13 +134,13 @@
       "generated": "Yaratilgan vaqt",
       "sheetSummary": "Xulosa",
       "sheetBookings": "Bronlar",
-      "sMetrics": "Asosiy ko'rsatkichlar",
-      "sStatus": "Holatlar bo'yicha",
-      "sStadium": "Stadionlar bo'yicha",
-      "sDay": "Kunlar bo'yicha",
+      "sMetrics": "Asosiy ko‘rsatkichlar",
+      "sStatus": "Statuslar bo‘yicha",
+      "sStadium": "Stadionlar bo‘yicha",
+      "sDay": "Kunlar bo‘yicha",
       "sSlots": "Eng band vaqtlar",
       "sCustomers": "Eng faol mijozlar",
-      "metric": "Ko'rsatkich",
+      "metric": "Ko‘rsatkich",
       "value": "Qiymat",
       "total": "Jami",
       "count": "Bronlar soni",
@@ -149,25 +149,25 @@
       "mTotal": "Jami bronlar",
       "mCompleted": "Yakunlangan",
       "mActive": "Faol (kutilayotgan)",
-      "mCancelled": "Bekor/rad/kelmadi",
+      "mCancelled": "Bekor qilingan/rad etilgan/kelmagan",
       "mCancelRate": "Bekor qilish foizi",
-      "mRevenue": "Daromad (yakunlangan)",
+      "mRevenue": "Daromad (yakunlangan bronlar)",
       "mExpected": "Kutilayotgan tushum",
-      "mAvg": "O'rtacha chek",
+      "mAvg": "O‘rtacha chek",
       "no": "№",
       "date": "Sana",
       "time": "Vaqt",
       "stadium": "Stadion",
       "customer": "Mijoz",
       "phone": "Telefon",
-      "status": "Holat",
+      "status": "Status",
       "price": "Narx",
-      "created": "Yaratilgan",
+      "created": "Yaratilgan vaqt",
       "noPhone": "Kiritilmagan",
       "file": "stadionbron_bronlar"
     },
-    "wait": "⏳ Iltimos, biroz kuting va qayta urinib ko'ring.",
-    "export_empty": "📭 «{period}» uchun bronlar yo'q. Boshqa davrni tanlang.",
+    "wait": "⏳ Iltimos, biroz kuting va qayta urinib ko‘ring.",
+    "export_empty": "📭 «{period}» davri uchun bronlar mavjud emas. Boshqa davrni tanlang.",
     "export_caption": "📥 Bronlar hisoboti: <b>{period}</b>\n🗓 {range}"
   }
 }

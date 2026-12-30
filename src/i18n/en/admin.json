@@ -162,7 +162,7 @@
     "history": {
       "empty": "📜 No Premium history found.\n\nThis owner has no Premium history yet.",
       "title": "📜 <b>Premium History</b>\n\n{history}",
-      "item": "<b>{index}.</b>\n\n📦 <b>Plan:</b> {plan}\n\n🎯 <b>Reason:</b> {reason}\n\n📅 <b>Started:</b> {startDate}\n\n⏳ <b>Expired:</b> {endDate}\n\n💰 <b>Amount:</b> {amount}\n\n💳 <b>Payment:</b> {provider}"
+      "item": "<b>{index}.</b>\n\n📦 <b>Plan:</b> {plan}\n\n🎯 <b>Reason:</b> {reason}\n\n📅 <b>Started:</b> {startDate}\n\n⏳ <b>Ends:</b> {endDate}\n\n💰 <b>Amount:</b> {amount}\n\n💳 <b>Payment:</b> {provider}"
     },
     "provider": {
       "admin": "Granted by Admin",

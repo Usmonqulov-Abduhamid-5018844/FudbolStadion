@@ -1,39 +1,39 @@
 {
   "stadion": "🔍 Sizga tegishli stadionlar topilmadi!",
-  "add": "➕ Yangi stadion qo'shish",
+  "add": "➕ Yangi stadion qo‘shish",
   "back": "⬅️ Orqaga",
   "select": " Stadionni tanlang:",
   "stadion_region": "📍 Iltimos, stadioningiz joylashgan viloyatni tanlang!",
   "region_items": "📍 Iltimos, tumanni tanlang!",
-  "name": "🏟 Stadioningizga nom bering!\n Iltimos, stadion nomini qisqa, tushunarli va esda qoladigan qilib kiriting.",
-  "location": "📍 Stadioningiz joylashgan manzilni kiriting!\nIltimos, stadionning aniq manzilini yaniy joylashuvini yuboring. Agar qurilmangiz desktop bo'lsa, joylashuvingizni qo'lda kiriting.",
+  "name": "🏟 Stadioningizga nom bering!\nIltimos, stadion nomini qisqa, tushunarli va esda qoladigan qilib kiriting.",
+  "location": "📍 Stadioningiz joylashgan manzilni kiriting!\nIltimos, stadionning aniq manzilini, ya’ni joylashuvini yuboring. Agar kompyuterdan foydalanayotgan bo‘lsangiz, manzilni qo‘lda kiriting.",
   "send_location": "📍 Joylashuvni yuborish",
-  "location_text": "📌 Joylashuv qabul qilindi!\n\nStadionda bir vaqtning o'zida nechta odam o'ynashi mumkin?\n🔢 Iltimos, faqat raqam kiriting. Masalan: 6, 10, 15.",
-  "location_back": "Stadionda bir vaqtning o'zida nechta odam o'ynashi mumkin?\n🔢 Iltimos, faqat raqam kiriting. Masalan: 6, 10, 15.",
-  "location_else": "📍 Iltimos, joylashuv yuborish tugmasini bosing!",
+  "location_text": "📌 Joylashuv qabul qilindi!\n\nStadionda bir vaqtning o‘zida nechta odam o‘ynashi mumkin?\n🔢 Iltimos, faqat raqam kiriting. Masalan: 6, 10, 15.",
+  "location_back": "Stadionda bir vaqtning o‘zida nechta odam o‘ynashi mumkin?\n🔢 Iltimos, faqat raqam kiriting. Masalan: 6, 10, 15.",
+  "location_else": "📍 Iltimos, joylashuvni yuborish tugmasini bosing!",
   "length": "📏 Iltimos, stadioningizning uzunligini kiriting (faqat raqam). Masalan: 25, 30, 40 va hokazo.",
   "width": "📐 Iltimos, stadioningizning enini kiriting (faqat raqam). Masalan: 15, 20, 34 va hokazo.",
   "price": "💰 Iltimos, stadioningizning soatlik narxini kiriting (faqat raqam). Masalan: 80000, 100000 va hokazo.",
-  "paymenst_type": "💳 Stadioningiz uchun to'lovni qaysi usulda qabul qilmoqchisiz?",
+  "paymenst_type": "💳 Stadioningiz uchun to‘lovni qaysi usulda qabul qilmoqchisiz?",
   "card": "💳 Karta",
-  "cash": "💵 Naqt",
+  "cash": "💵 Naqd",
   "both": "💳💵 Ikkalasi",
-  "image": "🖼 Iltimos, stadioningizning rasmni yuboring!",
+  "image": "🖼 Iltimos, stadioningizning rasmini yuboring!",
   "menu": "🔙 Menyuga qaytish",
 
-  "stadion_added_success": "🎉 Stadionni muvofiyaqatli qo'shdingiz.",
+  "stadion_added_success": "🎉 Stadion muvaffaqiyatli qo‘shildi.",
 
-  "not_found_owner": "😔 Sizda hali tasdiqlangan va faol stadion yo'q.",
-  "not_found_manager": "😔 Sizga biriktirilgan stadion ma'lumotlari topilmadi.\nStadion egasi bilan bog'laning.",
+  "not_found_owner": "😔 Sizda hali tasdiqlangan va faol stadion yo‘q.",
+  "not_found_manager": "😔 Sizga biriktirilgan stadion ma’lumotlari topilmadi.\nStadion egasi bilan bog‘laning.",
 
-  "stadions_not_found": "❌ Afsuski, sizning joylashuvingiz atrofida 3 km radiusda stadion topilmadi. Iltimos, boshqa hududni tanlang yoki biroz kuting.",
-  "cheap_stadions_not_found": "💸 Afsuski, hozircha arzon narxdagi stadion topilmadi. Iltimos, boshqa hududni tanlab ko'ring yoki keyinroq qayta urinib ko'ring.",
+  "stadions_not_found": "❌ Afsuski, joylashuvingizdan 3 km radiusda stadion topilmadi. Iltimos, boshqa hududni tanlang yoki biroz kuting.",
+  "cheap_stadions_not_found": "💸 Afsuski, hozircha arzon narxdagi stadion topilmadi. Iltimos, boshqa hududni tanlab ko‘ring yoki keyinroq qayta urinib ko‘ring.",
 
   "menyu": {
     "location": "📌 Joylashuvni yangilash",
     "update": "📍 Joylashuv muvaffaqiyatli yangilandi!",
-    "update_text": "📍 Joylashuvni o'zgartirish",
-    "price": "💰 Sizning stadioningizning soatlik narxi {price} so'm",
+    "update_text": "📍 Joylashuvni o‘zgartirish",
+    "price": "💰 Stadioningizning soatlik narxi: {price} so‘m",
     "update_price": "💵 Narxni yangilash",
     "update_image_text": "🖼️ Stadioningiz rasmini yangilang",
     "update_image": "🔄 Yangilash",
@@ -46,12 +46,12 @@
   "Select": "📄 Kerakli sahifani tanlang:",
 
   "booking_history_empty": "📭 Sizda hozircha bronlar tarixi mavjud emas.\n\nSiz hali birorta stadionni bron qilmagansiz.\n\nYangi bron qilish uchun menyudan stadion tanlab, qulay vaqtni band qiling ⚽",
-  "no_active_bookings": "📭 Sizda hozircha faol bronlar mavjud emas.\n\nHozircha siz hech qanday stadionni bron qilmagansiz yoki barcha bronlaringiz yakunlangan.\n\nYangi bron qilish uchun menyudan stadion tanlang va qulay vaqtni band qiling ⚽",
+  "no_active_bookings": "📭 Sizda hozircha faol bronlar mavjud emas.\n\nSiz hali hech qanday stadionni bron qilmagansiz yoki barcha bronlaringiz yakunlangan.\n\nYangi bron qilish uchun menyudan stadion tanlang va qulay vaqtni band qiling ⚽",
 
   "stadion_settings": "⚙️ Stadion sozlamalari",
 
   "stadionSplit": {
-    "title": "✂️ Stadionni nechtaga bo'lmoqchisiz?",
+    "title": "✂️ Stadionni nechta qismga bo‘lmoqchisiz?",
     "options": ["2️⃣ ta", "4️⃣ ta", "6️⃣ ta", "8️⃣ ta"],
     "name": "🏟 Stadion nomi: <b>{name}</b>",
     "enterNewName": "✏️ Stadioningiz uchun yangi nom kiriting..."
@@ -60,33 +60,33 @@
   "payments": {
     "alert": "⚠️ Tanlangan to‘lov usuli avvalgisi bilan bir xil.\nIltimos, boshqa usulni tanlang.",
 
-    "ownerCard": "💳 Onlayn to’lovni faollashtirish uchun avval to’lov hisobingizni ulang va u faol bo’lishini kuting!\n⚠️ To’lov hisobi faol bo’lmasa, bu rejimni yoqib bo’lmaydi.",
+    "ownerCard": "💳 Onlayn to‘lovni faollashtirish uchun avval to‘lov hisobingizni ulang va u faol bo‘lishini kuting!\n⚠️ To‘lov hisobi faol bo‘lmasa, bu rejimni yoqib bo‘lmaydi.",
 
-    "cardToCash": "🚫 Bu stadionda onlayn to‘lov orqali qilingan faol bronlar mavjud!\n💳 Naqd to‘lovga o‘tish mumkin emas, chunki mavjud bronlar raqamli to‘lov asosida yaratilgan.",
+    "cardToCash": "🚫 Bu stadionda onlayn to‘lov qilingan faol bronlar mavjud!\n💳 Naqd to‘lovga o‘tish mumkin emas, chunki mavjud bronlar onlayn to‘lov asosida yaratilgan.",
 
     "cashToCard": "⚠️ To‘lov usulini o‘zgartirib bo‘lmaydi!\n\n📌 Sabab: ushbu stadionda faol bronlar mavjud.\n💡 Avval barcha bronlarni yakunlang yoki bekor qiling, so‘ng qayta urinib ko‘ring.",
 
     "hybridToCash": "⚠️ Aralash to‘lov rejimidan naqd to‘lovga o‘tish mumkin emas!\n💳 Chunki onlayn to‘lov bilan qilingan bronlar mavjud.",
 
-    "hybridToCard": "⚠️ Aralash to‘lov rejimidan faqat onlayn to‘lovga o‘tish vaqtincha cheklangan!\n📌 Faol bronlar sababli o‘zgartirish mumkin emas."
+    "hybridToCard": "⚠️ Aralash to‘lov rejimidan faqat onlayn to‘lovga o‘tish vaqtincha cheklangan!\n📌 Faol bronlar sababli to‘lov usulini o‘zgartirib bo‘lmaydi."
   },
 
-  "max_players": "Sizning stadioningizda maksimal o'yinchilar soni: {count}",
+  "max_players": "Stadioningizdagi o‘yinchilarning maksimal soni: {count}",
 
-  "stadium_capacity_prompt": "🏟 Stadion sig‘imini kiriting\n\n👥 Bir vaqtning o'zida nechta o‘yinchi o‘ynashi mumkin?\n\n🔢 Faqat raqam yozing (masalan: 6, 8, 12, 20)",
+  "stadium_capacity_prompt": "🏟 Stadion sig‘imini kiriting\n\n👥 Bir vaqtning o‘zida nechta o‘yinchi o‘ynashi mumkin?\n\n🔢 Faqat raqam yozing (masalan: 6, 8, 12, 20)",
   "stadium": {
     "name": "🏟️ Stadion nomi"
   },
-  "players_count": "👥 O'yinchilar soni",
+  "players_count": "👥 O‘yinchilar soni",
 
   "mini_stadium_settings": "⚙️ Mini stadion sozlamalari",
 
-  "stadium_not_divided": "🏟️ Stadion hali bo'linmagan",
+  "stadium_not_divided": "🏟️ Stadion hali bo‘linmagan",
 
-  "stadium_divide": "⚡ Stadionni bo'lish",
+  "stadium_divide": "⚡ Stadionni bo‘lish",
 
   "price_unknown": "❌",
-  "price_label": "💰 {price} so'm",
+  "price_label": "💰 {price} so‘m",
   "stadium_button": "🏟️ {name}\n{price}",
 
   "mini_stadium_list": "📋 Mini stadionlar ro‘yxati",
@@ -97,26 +97,26 @@
     "my_stadiums": "🏟️ Mini stadionlarim"
   },
 
-  "current_payment_type": "💳 Sizning hozirgi to'lov turingiz: {payment}",
+  "current_payment_type": "💳 Sizning hozirgi to‘lov usulingiz: {payment}",
 
   "stadion_type": {
-    "title": "🏟️ Stadion turini tanlang:\n\n📌 Katta stadion — keyinchalik uni bir nechta kichik maydonlarga bo‘lish imkoniyati mavjud.\n📌 Kichik stadion — alohida mini maydon sifatida ishlatiladi va keyinchalik bo‘linmaydi.\n\n➡️ Iltimos, mos variantni tanlang:",
+    "title": "🏟️ Stadion turini tanlang:\n\n📌 Katta stadion — keyinchalik uni bir nechta kichik maydonlarga bo‘lish mumkin.\n📌 Kichik stadion — alohida mini maydon sifatida ishlatiladi va keyinchalik bo‘linmaydi.\n\n➡️ Iltimos, mos variantni tanlang:",
     "big": "🏟️ Katta stadion",
     "small": "🎯 Kichik stadion"
   },
 
   "type_label": "🏷️ Stadion turi:",
   "type": {
-    "mini": "🏟️ Mini-stadion 🟢",
+    "mini": "🏟️ Mini stadion 🟢",
     "big": "🏟️ Katta stadion 🔵",
-    "big_child": "🏟️ Katta stadionning mini-stadionlari 🟡"
+    "big_child": "🏟️ Katta stadionning mini stadionlari 🟡"
   },
 
   "change_working_status": "⚙️ Ish holatini o‘zgartirish",
 
   "workingStatus": {
     "alert": "⚠️ Ish holatini o‘zgartirib bo‘lmaydi!\nHozir bu stadionda faol bronlar mavjud 📅\n\nIltimos, avval bronlarni yakunlang yoki bekor qiling.",
-    "on": "✅ Stadion muvaffaqiyatli faollashtirildi.\n\n👥 Endi foydalanuvchilar stadionni ko'rishlari va bron qilishlari mumkin.",
+    "on": "✅ Stadion muvaffaqiyatli faollashtirildi.\n\n👥 Endi foydalanuvchilar stadionni ko‘rishi va bron qilishi mumkin.",
     "off": "⛔ Stadion vaqtincha o‘chirildi.\n\n🚫 Endi foydalanuvchilar bu stadionni ko‘ra olmaydi va bron qila olmaydi.",
     "ownerCard": "⚠️ Ushbu stadionda to‘lov faqat karta orqali amalga oshiriladi.\n\nStadionni yoqish uchun avval to‘lov kartangizni qo‘shishingiz shart."
   },
@@ -129,10 +129,10 @@
   },
 
   "blocked": {
-    "cannot_add_stadium": "🚫 Hisobingiz administrator tomonidan bloklangan.\n\nShu sababli hozir yangi stadion qo‘sha olmaysiz.\n\nQo‘shimcha ma'lumot uchun administrator bilan bog‘laning."
+    "cannot_add_stadium": "🚫 Hisobingiz administrator tomonidan bloklangan.\n\nShu sababli hozir yangi stadion qo‘sha olmaysiz.\n\nQo‘shimcha ma’lumot uchun administrator bilan bog‘laning."
   },
   "pending": {
-    "cannot_add_stadium": "⏳ Sizning stadion egasi sifatidagi arizangiz hali ko‘rib chiqilmoqda.\n\n✅ Administrator tomonidan tasdiqlangandan so‘ng stadion qo‘shishingiz mumkin bo‘ladi."
+    "cannot_add_stadium": "⏳ Sizning stadion egasi sifatidagi arizangiz hali ko‘rib chiqilmoqda.\n\n✅ Administrator tasdiqlagandan so‘ng stadion qo‘shishingiz mumkin bo‘ladi."
   },
-  "none_assigned": "Sizga hali stadion biriktirilmagan. Stadion egasi bilan bog'laning."
+  "none_assigned": "Sizga hali stadion biriktirilmagan. Stadion egasi bilan bog‘laning."
 }

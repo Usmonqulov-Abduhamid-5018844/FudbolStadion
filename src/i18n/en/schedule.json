@@ -23,8 +23,8 @@
     "12": "December"
   },
 
-  "working_hours": "🕒 Enter start and end work time for {name} (HH:MM-HH:MM):",
-  "update_hours": "🕒 Please re-enter the start and end work time for {day} (HH:MM-HH:MM):",
+ "working_hours": "🕒 Enter the opening and closing time for {name} (HH:MM-HH:MM):",
+  "update_hours": "🕒 Please re-enter the opening and closing time for {day} (HH:MM-HH:MM):",
 
   "name": "My Stadiums",
   "working": "🗓 Working hours",
@@ -41,7 +41,7 @@
   "schedule": {
     "name": "🕒 Manage your stadium's working hours and days off:",
     "one_week": "📅 Create 1-week work schedule",
-    "dey_off_dey": "🌴 Add day-off days",
+    "dey_off_dey": "🌴 Add days off",
     "special_deys": "⭐ Create schedule for special days"
   },
   "schedules": {
@@ -69,7 +69,7 @@
     "exists": "⚠️ An entry for this date already exists. Please enter another date."
   },
   "specile": "📅 Enter the date for the special day in the following format: (YYYY-MM-DD)",
-  "update": "🗓️ Enter the new date for update. Format: (YYYY-MM-DD)",
+   "update": "🗓️ Enter the new date. Format: (YYYY-MM-DD)",
   "time_specile": "⏰ Enter your stadium's opening and closing time in the following format: (HH:MM-HH:MM)",
   "update_time": "🔄 Enter the new opening and closing time of your stadium. Format: (HH:MM-HH:MM)",
   "specile_days": "📅 Special Days",

@@ -69,16 +69,16 @@
     "add_day": "📅 Dam olish kuni uchun sanani kiriting, quyidagi formatda: (YYYY-MM-DD)",
     "exists": "⚠️ Bu sana uchun allaqachon yozuv mavjud. Boshqa sanani kiriting."
   },
-  "specile": "📅 Mahsus kun uchun sanani kiriting, quyidagi formatda: (YYYY-MM-DD)",
+  "specile": "📅 Maxsus kun uchun sanani kiriting, quyidagi formatda: (YYYY-MM-DD)",
   "update": "🗓️ Yangilash uchun yangi sanani kiriting. Format: (YYYY-MM-DD)",
-  "time_specile": "⏰ Stadioningiz ish boshlanish va tugash vaqtini kiriting, quyidagi formatda: (HH:MM-HH:MM)",
+  "time_specile": "⏰ Stadioningizning ish boshlanish va tugash vaqtini kiriting, quyidagi formatda: (HH:MM-HH:MM)",
   "update_time": "🔄 Stadioningizning yangi ish boshlanish va tugash vaqtini kiriting. Format: (HH:MM-HH:MM)",
-  "specile_days": "📅 Mahsus kunlar",
+  "specile_days": "📅 Maxsus kunlar",
   "today": "Bugun",
   "tomorrow": "Ertaga",
 
   "schedule_delete_warning": "⚠️ Diqqat!\n\nBu kun uchun allaqachon bronlar mavjud.\n\nAgar siz ushbu kunni o‘chirsangiz:\n• ❌ Yangi bronlar qabul qilinmaydi\n• ✅ Mavjud bronlar saqlanib qoladi va o‘yinlar baribir o‘tkaziladi\n\nShunga qaramay davom etasizmi?",
-  "schedule_deleted": "🗑 Schedule muvaffaqiyatli o‘chirildi",
+ "schedule_deleted": "🗑 Jadval muvaffaqiyatli o‘chirildi",
 
   "delete_yes": "✅ Ha"
 }
